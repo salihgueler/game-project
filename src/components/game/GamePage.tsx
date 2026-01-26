@@ -4,6 +4,7 @@ import {
   generateBoard,
   useGameLogic,
   type TileState,
+  type BoardConfig,
 } from "./GameBoard";
 import {
   Trophy,
@@ -45,12 +46,21 @@ const mockGameData = {
   },
 };
 
+const defaultBoardConfig: BoardConfig = {
+  columns: 7,
+  tilesPerColumn: 5,
+};
+
 interface GamePageProps {
   gameData?: typeof mockGameData;
+  boardConfig?: BoardConfig;
 }
 
-export function GamePage({ gameData = mockGameData }: GamePageProps) {
-  const [initialTiles] = useState(() => generateBoard());
+export function GamePage({
+  gameData = mockGameData,
+  boardConfig = defaultBoardConfig,
+}: GamePageProps) {
+  const [initialTiles] = useState(() => generateBoard(boardConfig));
   const {
     tiles,
     currentTileId,
@@ -58,7 +68,7 @@ export function GamePage({ gameData = mockGameData }: GamePageProps) {
     selectTile,
     completeTile,
     resetGame,
-  } = useGameLogic(initialTiles);
+  } = useGameLogic(initialTiles, boardConfig.columns);
   const [selectedTile, setSelectedTile] = useState<TileState | null>(null);
   const [showQuestion, setShowQuestion] = useState(false);
 
@@ -88,168 +98,171 @@ export function GamePage({ gameData = mockGameData }: GamePageProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 p-4 md:p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Main Layout: Board Left, Info Right */}
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Left: Game Board Section */}
-          <div className="flex-1 min-w-0">
-            <div className="relative bg-slate-900/50 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-x-auto">
-              {/* Start Label */}
-              <div className="absolute left-2 top-1/2 -translate-y-1/2 z-20">
-                <div className="bg-green-500 text-white px-2 py-6 rounded-lg font-bold text-xs shadow-lg writing-vertical">
-                  START
+      {/* Outer decorative frame */}
+      <div className="max-w-7xl mx-auto border-4 border-amber-700 rounded-lg p-2 bg-amber-900/20 shadow-2xl">
+        <div className="border-2 border-amber-600/50 rounded-md p-4 md:p-6">
+          {/* Main Layout: Board Left, Info Right */}
+          <div className="flex flex-col lg:flex-row gap-6">
+            {/* Left: Game Board Section */}
+            <div className="flex-1 min-w-0">
+              <div className="relative bg-slate-900/50 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-x-auto">
+                {/* Start Label */}
+                <div className="absolute left-2 top-1/2 -translate-y-1/2 z-20">
+                  <div className="bg-green-500 text-white px-2 py-6 rounded-lg font-bold text-xs shadow-lg writing-vertical">
+                    START
+                  </div>
                 </div>
-              </div>
 
-              {/* Finish Label */}
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 z-20">
-                <div className="bg-red-500 text-white px-2 py-6 rounded-lg font-bold text-xs shadow-lg writing-vertical">
-                  FINISH
+                {/* Finish Label */}
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 z-20">
+                  <div className="bg-red-500 text-white px-2 py-6 rounded-lg font-bold text-xs shadow-lg writing-vertical">
+                    FINISH
+                  </div>
                 </div>
-              </div>
 
-              {/* Board */}
-              <div className="flex justify-center py-6 px-12">
-                <GameBoard
-                  tiles={tiles}
-                  currentTileId={currentTileId}
-                  onTileClick={handleTileClick}
-                />
-              </div>
+                {/* Board - centered */}
+                <div className="flex justify-center items-center py-6 px-12">
+                  <GameBoard
+                    tiles={tiles}
+                    currentTileId={currentTileId}
+                    onTileClick={handleTileClick}
+                  />
+                </div>
 
-              {/* Legend */}
-              <div className="flex flex-wrap justify-center gap-3 mt-4 pt-4 border-t border-slate-700">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded bg-gradient-to-b from-amber-400 to-orange-500" />
-                  <span className="text-slate-300 text-xs">Easy</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded bg-gradient-to-b from-pink-400 to-fuchsia-600" />
-                  <span className="text-slate-300 text-xs">Medium</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded bg-gradient-to-b from-cyan-400 to-blue-500" />
-                  <span className="text-slate-300 text-xs">Hard</span>
+                {/* Legend */}
+                <div className="flex flex-wrap justify-center gap-3 mt-4 pt-4 border-t border-slate-700">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 rounded bg-gradient-to-b from-amber-400 to-orange-500" />
+                    <span className="text-slate-300 text-xs">Easy</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 rounded bg-gradient-to-b from-pink-400 to-fuchsia-600" />
+                    <span className="text-slate-300 text-xs">Medium</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 rounded bg-gradient-to-b from-cyan-400 to-blue-500" />
+                    <span className="text-slate-300 text-xs">Hard</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Right: Info Panel */}
-          <div className="w-full lg:w-80 flex flex-col gap-4">
-            {/* Game Banner */}
-            <Card className="bg-amber-400 border-amber-500">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <Target className="w-5 h-5" />
-                  {gameData.banner.title}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-800 text-sm mb-3">
-                  {gameData.banner.subtitle}
-                </p>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-slate-700">
-                    Round {gameData.banner.currentRound}/
-                    {gameData.banner.totalRounds}
-                  </span>
-                  <span className="text-slate-700 font-medium">
-                    {progressPercent}% Complete
-                  </span>
-                </div>
-                <div className="h-2 bg-amber-600/30 rounded-full mt-2 overflow-hidden">
-                  <div
-                    className="h-full bg-slate-900 transition-all duration-500 rounded-full"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
+            {/* Right: Info Panel */}
+            <div className="w-full lg:w-80 flex flex-col gap-4">
+              {/* Game Banner */}
+              <Card className="bg-amber-400 border-amber-500">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                    <Target className="w-5 h-5" />
+                    {gameData.banner.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-800 text-sm mb-3">
+                    {gameData.banner.subtitle}
+                  </p>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-700">
+                      Round {gameData.banner.currentRound}/
+                      {gameData.banner.totalRounds}
+                    </span>
+                    <span className="text-slate-700 font-medium">
+                      {progressPercent}% Complete
+                    </span>
+                  </div>
+                  <div className="h-2 bg-amber-600/30 rounded-full mt-2 overflow-hidden">
+                    <div
+                      className="h-full bg-slate-900 transition-all duration-500 rounded-full"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
 
-            {/* Information and Help */}
-            <Card className="bg-amber-400 border-amber-500 flex-1">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5" />
-                  Information & Help
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-800 text-sm mb-3">
-                  {gameData.gameInfo.objective}
-                </p>
-                <div className="space-y-2">
-                  <p className="text-slate-900 font-medium text-sm">Tips:</p>
-                  <ul className="space-y-1">
-                    {gameData.gameInfo.tips.map((tip, index) => (
-                      <li
-                        key={index}
-                        className="text-slate-700 text-xs flex items-start gap-2"
-                      >
-                        <span className="text-slate-900">•</span>
-                        {tip}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <button
-                  onClick={resetGame}
-                  className="mt-4 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm transition-colors"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  Reset Game
-                </button>
-              </CardContent>
-            </Card>
+              {/* Information and Help */}
+              <Card className="bg-amber-400 border-amber-500 flex-1">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                    <HelpCircle className="w-5 h-5" />
+                    Information & Help
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-800 text-sm mb-3">
+                    {gameData.gameInfo.objective}
+                  </p>
+                  <div className="space-y-2">
+                    <p className="text-slate-900 font-medium text-sm">Tips:</p>
+                    <ul className="space-y-1">
+                      {gameData.gameInfo.tips.map((tip, index) => (
+                        <li
+                          key={index}
+                          className="text-slate-700 text-xs flex items-start gap-2"
+                        >
+                          <span className="text-slate-900">•</span>
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    onClick={() => resetGame(boardConfig)}
+                    className="mt-4 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm transition-colors"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    Reset Game
+                  </button>
+                </CardContent>
+              </Card>
 
-            {/* Player Details and Status */}
-            <Card className="bg-amber-400 border-amber-500">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <User className="w-5 h-5" />
-                  Player Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center text-2xl">
-                    {gameData.player.avatar}
+              {/* Player Details and Status */}
+              <Card className="bg-amber-400 border-amber-500">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                    <User className="w-5 h-5" />
+                    Player Details
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center text-2xl">
+                      {gameData.player.avatar}
+                    </div>
+                    <div>
+                      <p className="text-slate-900 font-bold">
+                        {gameData.player.name}
+                      </p>
+                      <p className="text-slate-700 text-sm">
+                        Level {gameData.player.level}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-slate-900 font-bold">
-                      {gameData.player.name}
-                    </p>
-                    <p className="text-slate-700 text-sm">
-                      Level {gameData.player.level}
-                    </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-amber-500/50 rounded-lg p-2 text-center">
+                      <Award className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                      <p className="text-slate-900 font-bold text-sm">
+                        {gameData.player.score}
+                      </p>
+                      <p className="text-slate-700 text-xs">Score</p>
+                    </div>
+                    <div className="bg-amber-500/50 rounded-lg p-2 text-center">
+                      <Zap className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                      <p className="text-slate-900 font-bold text-sm">
+                        {gameData.player.streak}x
+                      </p>
+                      <p className="text-slate-700 text-xs">Streak</p>
+                    </div>
+                    <div className="col-span-2 bg-amber-500/50 rounded-lg p-2 text-center">
+                      <Clock className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                      <p className="text-slate-900 font-bold text-sm">
+                        {gameData.player.timeRemaining}
+                      </p>
+                      <p className="text-slate-700 text-xs">Time Remaining</p>
+                    </div>
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-amber-500/50 rounded-lg p-2 text-center">
-                    <Award className="w-4 h-4 mx-auto text-slate-900 mb-1" />
-                    <p className="text-slate-900 font-bold text-sm">
-                      {gameData.player.score}
-                    </p>
-                    <p className="text-slate-700 text-xs">Score</p>
-                  </div>
-                  <div className="bg-amber-500/50 rounded-lg p-2 text-center">
-                    <Zap className="w-4 h-4 mx-auto text-slate-900 mb-1" />
-                    <p className="text-slate-900 font-bold text-sm">
-                      {gameData.player.streak}x
-                    </p>
-                    <p className="text-slate-700 text-xs">Streak</p>
-                  </div>
-                  <div className="col-span-2 bg-amber-500/50 rounded-lg p-2 text-center">
-                    <Clock className="w-4 h-4 mx-auto text-slate-900 mb-1" />
-                    <p className="text-slate-900 font-bold text-sm">
-                      {gameData.player.timeRemaining}
-                    </p>
-                    <p className="text-slate-700 text-xs">Time Remaining</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
@@ -332,7 +345,7 @@ export function GamePage({ gameData = mockGameData }: GamePageProps) {
               Tiles completed: {completedCount} / {totalTiles}
             </p>
             <button
-              onClick={resetGame}
+              onClick={() => resetGame(boardConfig)}
               className="bg-white text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-bold transition-colors"
             >
               Play Again

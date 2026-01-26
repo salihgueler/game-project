@@ -51,7 +51,7 @@ export function GameBoard({
     .sort((a, b) => a - b);
 
   return (
-    <div className="relative">
+    <div className="relative flex justify-center items-center">
       {/* Connection lines SVG overlay */}
       <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
         {tiles.map((tile) =>
@@ -96,7 +96,7 @@ export function GameBoard({
       </svg>
 
       {/* Hexagon tiles */}
-      <div className="relative z-10 flex flex-col items-start">
+      <div className="relative z-10 flex flex-col items-center">
         {sortedRowKeys.map((rowIndex) => {
           const rowTiles = rows[rowIndex].sort((a, b) => a.col - b.col);
           const isOffsetRow = rowIndex % 2 === 1;
@@ -134,27 +134,40 @@ export function GameBoard({
   );
 }
 
-// Generate a Catan-style board with left-to-right progression
-export function generateBoard(): TileState[] {
+export interface BoardConfig {
+  columns: number;
+  tilesPerColumn: number;
+}
+
+// Generate a hex board with configurable columns and tiles per column
+// Even rows have n tiles, odd rows have n-1 tiles
+export function generateBoard(
+  config: BoardConfig = { columns: 7, tilesPerColumn: 5 },
+): TileState[] {
+  const { columns, tilesPerColumn } = config;
   const difficulties: DifficultyLevel[] = ["easy", "medium", "hard"];
   const tiles: TileState[] = [];
 
-  // Board layout: 7 columns, varying rows per column to create hex shape
-  // Column structure for Catan-like board
-  const boardStructure = [
-    { col: 0, rows: [2, 3] }, // Start column (2 tiles)
-    { col: 1, rows: [1, 2, 3, 4] }, // 4 tiles
-    { col: 2, rows: [1, 2, 3, 4] }, // 4 tiles
-    { col: 3, rows: [0, 1, 2, 3, 4, 5] }, // 6 tiles (middle)
-    { col: 4, rows: [1, 2, 3, 4] }, // 4 tiles
-    { col: 5, rows: [1, 2, 3, 4] }, // 4 tiles
-    { col: 6, rows: [2, 3] }, // End column (2 tiles)
-  ];
-
   let tileIndex = 0;
 
-  boardStructure.forEach(({ col, rows }) => {
-    rows.forEach((row) => {
+  // Generate tiles column by column
+  for (let col = 0; col < columns; col++) {
+    // Determine number of rows for this column
+    // Even rows (0, 2, 4...) have tilesPerColumn tiles
+    // Odd rows (1, 3, 5...) have tilesPerColumn - 1 tiles
+    const totalRows = tilesPerColumn + (tilesPerColumn - 1); // Total possible row positions
+
+    for (let row = 0; row < totalRows; row++) {
+      const isOddRow = row % 2 === 1;
+
+      // Skip if odd row and we're at the last position (since odd rows have n-1 tiles)
+      // For odd rows, we only place tiles at positions 0 to tilesPerColumn-2
+      if (isOddRow) {
+        // Odd rows have tilesPerColumn - 1 tiles
+        // We need to check if this column position is valid for odd rows
+        continue; // We'll handle odd rows separately
+      }
+
       const difficulty = difficulties[Math.floor(Math.random() * 3)];
       tiles.push({
         id: `tile-${col}-${row}`,
@@ -167,8 +180,24 @@ export function generateBoard(): TileState[] {
         connections: [],
       });
       tileIndex++;
-    });
-  });
+    }
+
+    // Now add odd row tiles
+    for (let row = 1; row < totalRows; row += 2) {
+      const difficulty = difficulties[Math.floor(Math.random() * 3)];
+      tiles.push({
+        id: `tile-${col}-${row}`,
+        row,
+        col,
+        difficulty,
+        title: `Question ${tileIndex + 1}`,
+        description: `${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} difficulty challenge`,
+        status: col === 0 ? "available" : "locked",
+        connections: [],
+      });
+      tileIndex++;
+    }
+  }
 
   // Build connections (left to right, connecting to adjacent tiles in next column)
   tiles.forEach((tile) => {
@@ -186,42 +215,45 @@ export function generateBoard(): TileState[] {
   return tiles;
 }
 
-export function useGameLogic(initialTiles: TileState[]) {
+export function useGameLogic(initialTiles: TileState[], columns: number = 7) {
   const [tiles, setTiles] = useState<TileState[]>(initialTiles);
   const [currentTileId, setCurrentTileId] = useState<string | null>(null);
   const [gameComplete, setGameComplete] = useState(false);
 
-  const completeTile = useCallback((tileId: string) => {
-    setTiles((prevTiles) => {
-      const newTiles = prevTiles.map((tile) => {
-        if (tile.id === tileId) {
-          return { ...tile, status: "completed" as const };
+  const completeTile = useCallback(
+    (tileId: string) => {
+      setTiles((prevTiles) => {
+        const newTiles = prevTiles.map((tile) => {
+          if (tile.id === tileId) {
+            return { ...tile, status: "completed" as const };
+          }
+          return tile;
+        });
+
+        // Unlock connected tiles
+        const completedTile = newTiles.find((t) => t.id === tileId);
+        if (completedTile) {
+          completedTile.connections.forEach((connectedId) => {
+            const connectedTile = newTiles.find((t) => t.id === connectedId);
+            if (connectedTile && connectedTile.status === "locked") {
+              connectedTile.status = "available";
+            }
+          });
         }
-        return tile;
+
+        // Check if game is complete (any tile in last column is completed)
+        const lastColTiles = newTiles.filter((t) => t.col === columns - 1);
+        if (lastColTiles.some((t) => t.status === "completed")) {
+          setGameComplete(true);
+        }
+
+        return newTiles;
       });
 
-      // Unlock connected tiles
-      const completedTile = newTiles.find((t) => t.id === tileId);
-      if (completedTile) {
-        completedTile.connections.forEach((connectedId) => {
-          const connectedTile = newTiles.find((t) => t.id === connectedId);
-          if (connectedTile && connectedTile.status === "locked") {
-            connectedTile.status = "available";
-          }
-        });
-      }
-
-      // Check if game is complete (any tile in last column is completed)
-      const lastColTiles = newTiles.filter((t) => t.col === 6);
-      if (lastColTiles.some((t) => t.status === "completed")) {
-        setGameComplete(true);
-      }
-
-      return newTiles;
-    });
-
-    setCurrentTileId(null);
-  }, []);
+      setCurrentTileId(null);
+    },
+    [columns],
+  );
 
   const selectTile = useCallback((tile: TileState) => {
     if (tile.status === "locked") return;
@@ -241,8 +273,8 @@ export function useGameLogic(initialTiles: TileState[]) {
     setCurrentTileId(tile.id);
   }, []);
 
-  const resetGame = useCallback(() => {
-    const newTiles = generateBoard();
+  const resetGame = useCallback((config?: BoardConfig) => {
+    const newTiles = generateBoard(config);
     setTiles(newTiles);
     setCurrentTileId(null);
     setGameComplete(false);
