@@ -139,8 +139,9 @@ export interface BoardConfig {
   tilesPerColumn: number;
 }
 
-// Generate a hex board with configurable columns and tiles per column
-// Even rows have n tiles, odd rows have n-1 tiles
+// Generate a Catan-style hex board column by column
+// tilesPerColumn (n) = tiles in even columns, odd columns have n-1 tiles
+// Rows are offset to create the hex pattern
 export function generateBoard(
   config: BoardConfig = { columns: 7, tilesPerColumn: 5 },
 ): TileState[] {
@@ -150,40 +151,18 @@ export function generateBoard(
 
   let tileIndex = 0;
 
-  // Generate tiles column by column
+  // Generate tiles column by column (Catan-style)
   for (let col = 0; col < columns; col++) {
-    // Determine number of rows for this column
-    // Even rows (0, 2, 4...) have tilesPerColumn tiles
-    // Odd rows (1, 3, 5...) have tilesPerColumn - 1 tiles
-    const totalRows = tilesPerColumn + (tilesPerColumn - 1); // Total possible row positions
+    const isOddColumn = col % 2 === 1;
+    // Even columns have n tiles, odd columns have n-1 tiles
+    const tilesInThisColumn = isOddColumn ? tilesPerColumn - 1 : tilesPerColumn;
 
-    for (let row = 0; row < totalRows; row++) {
-      const isOddRow = row % 2 === 1;
+    for (let i = 0; i < tilesInThisColumn; i++) {
+      // For odd columns, offset the row by 1 to create hex alignment
+      // Even column rows: 0, 2, 4, 6, 8... (row = i * 2)
+      // Odd column rows: 1, 3, 5, 7... (row = i * 2 + 1)
+      const row = isOddColumn ? i * 2 + 1 : i * 2;
 
-      // Skip if odd row and we're at the last position (since odd rows have n-1 tiles)
-      // For odd rows, we only place tiles at positions 0 to tilesPerColumn-2
-      if (isOddRow) {
-        // Odd rows have tilesPerColumn - 1 tiles
-        // We need to check if this column position is valid for odd rows
-        continue; // We'll handle odd rows separately
-      }
-
-      const difficulty = difficulties[Math.floor(Math.random() * 3)];
-      tiles.push({
-        id: `tile-${col}-${row}`,
-        row,
-        col,
-        difficulty,
-        title: `Question ${tileIndex + 1}`,
-        description: `${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} difficulty challenge`,
-        status: col === 0 ? "available" : "locked",
-        connections: [],
-      });
-      tileIndex++;
-    }
-
-    // Now add odd row tiles
-    for (let row = 1; row < totalRows; row += 2) {
       const difficulty = difficulties[Math.floor(Math.random() * 3)];
       tiles.push({
         id: `tile-${col}-${row}`,

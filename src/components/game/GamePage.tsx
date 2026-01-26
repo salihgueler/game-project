@@ -97,15 +97,15 @@ export function GamePage({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 p-4 md:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 p-4 md:p-6 flex items-center">
       {/* Outer decorative frame */}
-      <div className="max-w-7xl mx-auto border-4 border-amber-700 rounded-lg p-2 bg-amber-900/20 shadow-2xl">
+      <div className="border-4 border-amber-700 rounded-lg p-2 bg-amber-900/20 shadow-2xl">
         <div className="border-2 border-amber-600/50 rounded-md p-4 md:p-6">
           {/* Main Layout: Board Left, Info Right */}
           <div className="flex flex-col lg:flex-row gap-6">
-            {/* Left: Game Board Section */}
-            <div className="flex-1 min-w-0">
-              <div className="relative bg-slate-900/50 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-x-auto">
+            {/* Left: Game Board Section - wraps content */}
+            <div className="shrink-0">
+              <div className="relative bg-slate-900/50 rounded-2xl p-4 md:p-6 border border-slate-700">
                 {/* Start Label */}
                 <div className="absolute left-2 top-1/2 -translate-y-1/2 z-20">
                   <div className="bg-green-500 text-white px-2 py-6 rounded-lg font-bold text-xs shadow-lg writing-vertical">
@@ -120,7 +120,7 @@ export function GamePage({
                   </div>
                 </div>
 
-                {/* Board - centered */}
+                {/* Board - centered within its container */}
                 <div className="flex justify-center items-center py-6 px-12">
                   <GameBoard
                     tiles={tiles}
