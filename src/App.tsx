@@ -1,93 +1,227 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  HexagonTile,
+  type DifficultyLevel,
+} from "@/components/game/HexagonTile";
+import { Star, Lock, Trophy, HelpCircle } from "lucide-react";
 import "./App.css";
 
-function App() {
-  const [targetNumber] = useState(() => Math.floor(Math.random() * 100) + 1);
-  const [guess, setGuess] = useState<string>("");
-  const [message, setMessage] = useState<string>(
-    "Guess a number between 1 and 100!",
-  );
-  const [attempts, setAttempts] = useState<number>(0);
-  const [gameWon, setGameWon] = useState<boolean>(false);
+interface TileData {
+  id: number;
+  difficulty: DifficultyLevel;
+  title: string;
+  description: string;
+  overlay?: "star" | "lock" | "trophy" | "help" | null;
+}
 
-  const handleGuess = () => {
-    const numGuess = parseInt(guess);
+// Sample tile data for showcase
+const sampleTiles: TileData[] = [
+  {
+    id: 1,
+    difficulty: "easy",
+    title: "Basic Math",
+    description: "Simple addition problem",
+    overlay: null,
+  },
+  {
+    id: 2,
+    difficulty: "easy",
+    title: "Completed!",
+    description: "You got this one right",
+    overlay: "star",
+  },
+  {
+    id: 3,
+    difficulty: "medium",
+    title: "Geography",
+    description: "Name the capital city",
+    overlay: null,
+  },
+  {
+    id: 4,
+    difficulty: "medium",
+    title: "Locked",
+    description: "Complete previous tiles first",
+    overlay: "lock",
+  },
+  {
+    id: 5,
+    difficulty: "hard",
+    title: "Science",
+    description: "Advanced physics question",
+    overlay: null,
+  },
+  {
+    id: 6,
+    difficulty: "hard",
+    title: "Champion!",
+    description: "Perfect score achieved",
+    overlay: "trophy",
+  },
+  {
+    id: 7,
+    difficulty: "easy",
+    title: "Hint Available",
+    description: "Use a hint for this one",
+    overlay: "help",
+  },
+  {
+    id: 8,
+    difficulty: "medium",
+    title: "History",
+    description: "World War II question",
+    overlay: null,
+  },
+  {
+    id: 9,
+    difficulty: "hard",
+    title: "Literature",
+    description: "Classic novel analysis",
+    overlay: "star",
+  },
+];
 
-    if (isNaN(numGuess) || numGuess < 1 || numGuess > 100) {
-      setMessage("Please enter a valid number between 1 and 100");
-      return;
-    }
-
-    setAttempts(attempts + 1);
-
-    if (numGuess === targetNumber) {
-      setMessage(
-        `🎉 Congratulations! You guessed it in ${attempts + 1} attempts!`,
+function getOverlayIcon(overlay: TileData["overlay"]) {
+  switch (overlay) {
+    case "star":
+      return <Star className="w-8 h-8 text-white drop-shadow-lg fill-white" />;
+    case "lock":
+      return <Lock className="w-8 h-8 text-white drop-shadow-lg" />;
+    case "trophy":
+      return (
+        <Trophy className="w-8 h-8 text-yellow-300 drop-shadow-lg fill-yellow-300" />
       );
-      setGameWon(true);
-    } else if (numGuess < targetNumber) {
-      setMessage("📈 Too low! Try a higher number.");
-    } else {
-      setMessage("📉 Too high! Try a lower number.");
-    }
+    case "help":
+      return <HelpCircle className="w-8 h-8 text-white drop-shadow-lg" />;
+    default:
+      return null;
+  }
+}
 
-    setGuess("");
-  };
+function App() {
+  const [selectedTile, setSelectedTile] = useState<TileData | null>(null);
 
-  const handleReset = () => {
-    window.location.reload();
+  const handleTileClick = (tile: TileData) => {
+    if (tile.overlay === "lock") return;
+    setSelectedTile(tile);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-2xl text-center">
-            Number Guessing Game
-          </CardTitle>
-          <CardDescription className="text-center">
-            Can you guess the secret number?
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="text-center">
-            <p className="text-lg font-medium mb-2">{message}</p>
-            <p className="text-sm text-muted-foreground">
-              Attempts: {attempts}
-            </p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-800 to-slate-900 p-8">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold text-white text-center mb-2">
+          Hexagon Tile Showcase
+        </h1>
+        <p className="text-slate-400 text-center mb-8">
+          Hover over tiles to see tooltips, click to open details
+        </p>
+
+        {/* Difficulty Legend */}
+        <div className="flex justify-center gap-8 mb-8">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded bg-gradient-to-b from-amber-400 to-orange-500" />
+            <span className="text-white text-sm">Easy</span>
           </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded bg-gradient-to-b from-pink-400 to-fuchsia-600" />
+            <span className="text-white text-sm">Medium</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded bg-gradient-to-b from-cyan-400 to-blue-500" />
+            <span className="text-white text-sm">Hard</span>
+          </div>
+        </div>
 
-          {!gameWon && (
-            <div className="flex gap-2">
-              <input
-                type="number"
-                value={guess}
-                onChange={(e) => setGuess(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && handleGuess()}
-                placeholder="Enter your guess"
-                className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                min="1"
-                max="100"
+        {/* Hexagon Grid - Honeycomb Layout */}
+        <div className="flex flex-col items-center gap-1">
+          {/* Row 1 */}
+          <div className="flex gap-2">
+            {sampleTiles.slice(0, 3).map((tile) => (
+              <HexagonTile
+                key={tile.id}
+                difficulty={tile.difficulty}
+                title={tile.title}
+                description={tile.description}
+                overlay={getOverlayIcon(tile.overlay)}
+                onClick={() => handleTileClick(tile)}
+                disabled={tile.overlay === "lock"}
               />
-              <Button onClick={handleGuess}>Guess</Button>
-            </div>
-          )}
+            ))}
+          </div>
+          {/* Row 2 - Offset */}
+          <div className="flex gap-2 -mt-5 ml-11">
+            {sampleTiles.slice(3, 6).map((tile) => (
+              <HexagonTile
+                key={tile.id}
+                difficulty={tile.difficulty}
+                title={tile.title}
+                description={tile.description}
+                overlay={getOverlayIcon(tile.overlay)}
+                onClick={() => handleTileClick(tile)}
+                disabled={tile.overlay === "lock"}
+              />
+            ))}
+          </div>
+          {/* Row 3 */}
+          <div className="flex gap-2 -mt-5">
+            {sampleTiles.slice(6, 9).map((tile) => (
+              <HexagonTile
+                key={tile.id}
+                difficulty={tile.difficulty}
+                title={tile.title}
+                description={tile.description}
+                overlay={getOverlayIcon(tile.overlay)}
+                onClick={() => handleTileClick(tile)}
+                disabled={tile.overlay === "lock"}
+              />
+            ))}
+          </div>
+        </div>
 
-          {gameWon && (
-            <Button onClick={handleReset} className="w-full">
-              Play Again
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+        {/* Modal for clicked tile */}
+        {selectedTile && (
+          <div
+            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+            onClick={() => setSelectedTile(null)}
+          >
+            <div
+              className="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-4 mb-4">
+                <HexagonTile
+                  difficulty={selectedTile.difficulty}
+                  overlay={getOverlayIcon(selectedTile.overlay)}
+                />
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {selectedTile.title}
+                  </h2>
+                  <p className="text-slate-600">{selectedTile.description}</p>
+                </div>
+              </div>
+              <div className="border-t pt-4">
+                <p className="text-sm text-slate-500 mb-4">
+                  Difficulty:{" "}
+                  <span className="font-semibold capitalize">
+                    {selectedTile.difficulty}
+                  </span>
+                </p>
+                <p className="text-slate-700">
+                  This is where the question content would appear. Click outside
+                  or the button below to close.
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedTile(null)}
+                className="mt-6 w-full bg-slate-900 text-white py-2 px-4 rounded-lg hover:bg-slate-800 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
