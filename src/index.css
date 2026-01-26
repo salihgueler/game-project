@@ -121,3 +121,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Vertical text for START/FINISH labels */
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
