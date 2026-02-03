@@ -34,16 +34,16 @@ function getOverlayIcon(status: TileState["status"]) {
   }
 }
 
-// Pointy-top hexagon geometry constants for honeycomb pattern with gap
-// For a pointy-top hexagon: width = 70px, height = 80px
-// Horizontal spacing = width + gap (columns side by side)
-// Vertical spacing = height * 0.75 + gap (rows interlock at the points)
-// Odd columns are offset DOWN by half the vertical interlock distance
-const HEX_WIDTH = 70; // Width of pointy-top hexagon
-const HEX_HEIGHT = 80; // Height of pointy-top hexagon
+// Flat-top hexagon geometry constants for honeycomb pattern with gap
+// For a flat-top hexagon: width = 80px, height = 70px
+// Horizontal spacing = width * 0.75 + gap (hexagons interlock at angled edges)
+// Vertical spacing = height + gap (rows stack with offset)
+// Odd columns are offset DOWN by half the height
+const HEX_WIDTH = 80; // Width of flat-top hexagon
+const HEX_HEIGHT = 70; // Height of flat-top hexagon
 const GAP = 4; // Gap between hexagons
-const HEX_HORIZ_SPACING = HEX_WIDTH + GAP; // 74px - columns side by side with gap
-const HEX_VERT_SPACING = HEX_HEIGHT * 0.75 + GAP; // 64px - rows interlock vertically
+const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75 + GAP; // 64px - interlocking horizontal spacing
+const HEX_VERT_SPACING = HEX_HEIGHT + GAP; // 74px - vertical spacing between rows
 
 export function GameBoard({
   onTileClick,
@@ -51,11 +51,11 @@ export function GameBoard({
   currentTileId,
 }: GameBoardProps) {
   // Calculate tile position based on col and row
-  // For pointy-top hex grid: odd columns are offset DOWN by half the row height
+  // For flat-top hex grid: odd columns are offset DOWN by half the height
   const getTilePosition = (col: number, row: number) => {
     const isOddCol = col % 2 === 1;
     const x = col * HEX_HORIZ_SPACING;
-    const y = row * HEX_VERT_SPACING + (isOddCol ? HEX_VERT_SPACING / 2 : 0);
+    const y = row * HEX_VERT_SPACING + (isOddCol ? HEX_HEIGHT / 2 : 0);
     return { x, y };
   };
 

@@ -47,7 +47,7 @@ export function HexagonTile({
         </div>
       )}
 
-      {/* Hexagon Container - pointy-top hexagon */}
+      {/* Hexagon Container - flat-top hexagon */}
       <button
         type="button"
         onClick={onClick}
@@ -55,14 +55,14 @@ export function HexagonTile({
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
         className={cn(
-          "relative w-[70px] h-[80px] transition-all duration-200",
+          "relative w-[80px] h-[70px] transition-all duration-200",
           !disabled &&
             "cursor-pointer hover:scale-110 hover:-translate-y-1 active:scale-95",
           disabled && "opacity-50 cursor-not-allowed",
         )}
       >
-        {/* Pointy-top Hexagon SVG */}
-        <svg viewBox="0 0 70 80" className="w-full h-full drop-shadow-lg">
+        {/* Flat-top Hexagon SVG */}
+        <svg viewBox="0 0 80 70" className="w-full h-full drop-shadow-lg">
           <defs>
             {/* Gradient for the hexagon fill */}
             <linearGradient
@@ -115,9 +115,9 @@ export function HexagonTile({
             </filter>
           </defs>
 
-          {/* Pointy-top hexagon: point at top and bottom */}
+          {/* Flat-top hexagon: flat edge at top and bottom */}
           <polygon
-            points="35,0 70,20 70,60 35,80 0,60 0,20"
+            points="20,0 60,0 80,35 60,70 20,70 0,35"
             fill={`url(#hex-gradient-${difficulty})`}
             filter={`url(#inner-shadow-${difficulty})`}
             stroke="rgba(0,0,0,0.3)"
@@ -126,7 +126,7 @@ export function HexagonTile({
 
           {/* Highlight at top for 3D effect */}
           <polygon
-            points="35,4 62,20 62,26 35,14 8,26 8,20"
+            points="22,4 58,4 70,20 58,12 22,12 10,20"
             fill="rgba(255,255,255,0.25)"
           />
         </svg>
