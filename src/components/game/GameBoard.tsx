@@ -36,12 +36,14 @@ function getOverlayIcon(status: TileState["status"]) {
 
 // Flat-top hexagon geometry constants with 4px gap
 // For a flat-top hexagon: width = 92px, height = 80px
-// Add gap to spacing calculations
+// Horizontal spacing between centers = width + gap
+// Vertical spacing between row centers = height + gap
+// Odd rows are offset right by half the horizontal spacing
 const HEX_WIDTH = 92; // Width of flat-top hexagon
 const HEX_HEIGHT = 80; // Height of flat-top hexagon
 const GAP = 4; // Gap between hexagons
-const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75 + GAP; // 73px - horizontal distance between column centers
-const HEX_VERT_SPACING = HEX_HEIGHT * 0.75 + GAP; // 64px - vertical distance between row centers
+const HEX_HORIZ_SPACING = HEX_WIDTH + GAP; // 96px - full width plus gap
+const HEX_VERT_SPACING = HEX_HEIGHT + GAP; // 84px - full height plus gap
 
 export function GameBoard({
   onTileClick,
