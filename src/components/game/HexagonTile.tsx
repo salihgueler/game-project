@@ -11,7 +11,6 @@ interface HexagonTileProps {
   onClick?: () => void;
   disabled?: boolean;
   className?: string;
-  rotated?: boolean; // Rotate hexagon 60 degrees (flat-top instead of pointy-top)
 }
 
 const difficultyLabels: Record<DifficultyLevel, string> = {
@@ -28,7 +27,6 @@ export function HexagonTile({
   onClick,
   disabled = false,
   className,
-  rotated = false,
 }: HexagonTileProps) {
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -49,7 +47,7 @@ export function HexagonTile({
         </div>
       )}
 
-      {/* Hexagon Container */}
+      {/* Hexagon Container - flat-top hexagon (rotated 90deg from pointy-top) */}
       <button
         type="button"
         onClick={onClick}
@@ -57,15 +55,14 @@ export function HexagonTile({
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
         className={cn(
-          "relative w-20 h-[92px] transition-all duration-200",
+          "relative w-[92px] h-20 transition-all duration-200",
           !disabled &&
             "cursor-pointer hover:scale-110 hover:-translate-y-1 active:scale-95",
           disabled && "opacity-50 cursor-not-allowed",
         )}
-        style={rotated ? { transform: "rotate(30deg)" } : undefined}
       >
-        {/* Hexagon SVG with inner shadow */}
-        <svg viewBox="0 0 100 115" className="w-full h-full drop-shadow-lg">
+        {/* Hexagon SVG with inner shadow - flat-top orientation */}
+        <svg viewBox="0 0 115 100" className="w-full h-full drop-shadow-lg">
           <defs>
             {/* Gradient for the hexagon fill */}
             <linearGradient
@@ -117,15 +114,15 @@ export function HexagonTile({
               </feMerge>
             </filter>
 
-            {/* Clip path for hexagon shape */}
+            {/* Clip path for flat-top hexagon shape */}
             <clipPath id="hex-clip">
-              <polygon points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75" />
+              <polygon points="28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50" />
             </clipPath>
           </defs>
 
-          {/* Main hexagon with gradient and inner shadow */}
+          {/* Main flat-top hexagon with gradient and inner shadow */}
           <polygon
-            points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"
+            points="28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50"
             fill={`url(#hex-gradient-${difficulty})`}
             filter={`url(#inner-shadow-${difficulty})`}
             stroke="rgba(0,0,0,0.3)"
@@ -134,7 +131,7 @@ export function HexagonTile({
 
           {/* Highlight at top for 3D effect */}
           <polygon
-            points="50,5 92,30 92,40 50,20 8,40 8,30"
+            points="30,5 85,5 100,20 85,15 30,15 15,20"
             fill="rgba(255,255,255,0.3)"
             clipPath="url(#hex-clip)"
           />
@@ -142,10 +139,7 @@ export function HexagonTile({
 
         {/* Overlay content (icon/image) */}
         {overlay && (
-          <div
-            className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none"
-            style={rotated ? { transform: "rotate(-30deg)" } : undefined}
-          >
+          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
             {overlay}
           </div>
         )}

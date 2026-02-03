@@ -34,15 +34,15 @@ function getOverlayIcon(status: TileState["status"]) {
   }
 }
 
-// Hexagon geometry constants for proper tessellation
-// For a pointy-top hexagon with width W and height H:
-// Horizontal spacing = W * 0.75 (so the angled edges touch)
-// Vertical spacing = H (full height between rows in same column)
-// Odd column offset = H * 0.5 (half height down)
-const HEX_WIDTH = 80; // Width of hexagon
-const HEX_HEIGHT = 92; // Height of hexagon (matches HexagonTile)
-const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75; // 60px - horizontal distance between column centers
-const HEX_VERT_SPACING = HEX_HEIGHT; // Full height between tiles in same column
+// Flat-top hexagon geometry constants for proper tessellation
+// For a flat-top hexagon: width = 92px, height = 80px
+// Horizontal spacing = width * 0.75 (so the angled edges touch)
+// Vertical spacing = height (full height between rows)
+// Odd rows are offset right by half the width
+const HEX_WIDTH = 92; // Width of flat-top hexagon
+const HEX_HEIGHT = 80; // Height of flat-top hexagon
+const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75; // 69px - horizontal distance between column centers
+const HEX_VERT_SPACING = HEX_HEIGHT; // Full height between rows
 
 export function GameBoard({
   onTileClick,
@@ -50,19 +50,20 @@ export function GameBoard({
   currentTileId,
 }: GameBoardProps) {
   // Calculate tile position based on col and row
+  // For flat-top hex grid: odd rows are offset to the right
   const getTilePosition = (col: number, row: number) => {
-    // Odd columns are offset down by half the hex height
-    const isOddCol = col % 2 === 1;
-    const x = col * HEX_HORIZ_SPACING;
-    const y = row * HEX_VERT_SPACING + (isOddCol ? HEX_HEIGHT / 2 : 0);
+    const isOddRow = row % 2 === 1;
+    const x = col * HEX_HORIZ_SPACING + (isOddRow ? HEX_HORIZ_SPACING / 2 : 0);
+    const y = row * HEX_VERT_SPACING * 0.75; // Rows overlap by 25% for proper tessellation
     return { x, y };
   };
 
   // Calculate board dimensions for SVG
   const maxCol = Math.max(...tiles.map((t) => t.col));
   const maxRow = Math.max(...tiles.map((t) => t.row));
-  const boardWidth = maxCol * HEX_HORIZ_SPACING + HEX_WIDTH;
-  const boardHeight = maxRow * HEX_VERT_SPACING + HEX_HEIGHT + HEX_HEIGHT / 2;
+  const boardWidth =
+    maxCol * HEX_HORIZ_SPACING + HEX_WIDTH + HEX_HORIZ_SPACING / 2;
+  const boardHeight = maxRow * HEX_VERT_SPACING * 0.75 + HEX_HEIGHT;
 
   return (
     <div
@@ -112,7 +113,6 @@ export function GameBoard({
       {/* Hexagon tiles - absolutely positioned */}
       {tiles.map((tile) => {
         const pos = getTilePosition(tile.col, tile.row);
-        const isEvenCol = tile.col % 2 === 0;
         return (
           <div
             key={tile.id}
@@ -129,7 +129,6 @@ export function GameBoard({
               overlay={getOverlayIcon(tile.status)}
               onClick={() => onTileClick(tile)}
               disabled={tile.status === "locked"}
-              rotated={isEvenCol}
               className={
                 tile.id === currentTileId
                   ? "ring-4 ring-yellow-400 ring-offset-2 ring-offset-slate-800 rounded-full"
@@ -145,12 +144,12 @@ export function GameBoard({
 
 export interface BoardConfig {
   columns: number; // Width: number of columns (horizontal)
-  tilesPerColumn: number; // Height: tiles per column (vertical)
+  tilesPerColumn: number; // Height: tiles per column (vertical) - n in even rows, n-1 in odd rows
 }
 
-// Generate a Catan-style hex board column by column (width x height)
-// columns = width (horizontal count)
-// tilesPerColumn = height (n tiles in even columns, n-1 in odd columns)
+// Generate a honeycomb hex board row by row (width x height)
+// columns = width (horizontal count in even rows)
+// tilesPerColumn = height (number of rows)
 export function generateBoard(
   config: BoardConfig = { columns: 7, tilesPerColumn: 5 },
 ): TileState[] {
@@ -160,53 +159,70 @@ export function generateBoard(
 
   let tileIndex = 0;
 
-  // Generate tiles column by column (left to right)
-  for (let col = 0; col < columns; col++) {
-    const isOddColumn = col % 2 === 1;
-    // Even columns have n tiles, odd columns have n-1 tiles
-    const tilesInThisColumn = isOddColumn ? tilesPerColumn - 1 : tilesPerColumn;
+  // Generate tiles row by row (top to bottom)
+  for (let row = 0; row < tilesPerColumn; row++) {
+    const isOddRow = row % 2 === 1;
+    // Even rows have n tiles, odd rows have n-1 tiles (offset pattern)
+    const tilesInThisRow = isOddRow ? columns - 1 : columns;
 
-    for (let i = 0; i < tilesInThisColumn; i++) {
-      // Row index for positioning - sequential within each column
-      // The visual offset for odd columns is handled in getTilePosition
-      const row = i;
-
+    for (let col = 0; col < tilesInThisRow; col++) {
       const difficulty = difficulties[Math.floor(Math.random() * 3)];
       tiles.push({
-        id: `tile-${col}-${i}`,
+        id: `tile-${col}-${row}`,
         row,
         col,
         difficulty,
         title: `Question ${tileIndex + 1}`,
         description: `${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} difficulty challenge`,
-        status: col === 0 ? "available" : "locked",
+        status: col === 0 && row === 0 ? "available" : "locked",
         connections: [],
       });
       tileIndex++;
     }
   }
 
-  // Build connections (left to right, connecting to adjacent tiles in next column)
+  // Build connections for honeycomb pattern
+  // Each tile connects to adjacent tiles (up to 6 neighbors)
   tiles.forEach((tile) => {
-    const nextColTiles = tiles.filter((t) => t.col === tile.col + 1);
-    const isCurrentOddCol = tile.col % 2 === 1;
+    const { row, col } = tile;
+    const isOddRow = row % 2 === 1;
 
-    nextColTiles.forEach((nextTile) => {
-      // For hex grid connections:
-      // Even col -> Odd col: connect to same row and row-1 (if exists)
-      // Odd col -> Even col: connect to same row and row+1 (if exists)
-      if (isCurrentOddCol) {
-        // Odd to even: connect to row and row+1
-        if (nextTile.row === tile.row || nextTile.row === tile.row + 1) {
-          tile.connections.push(nextTile.id);
-        }
-      } else {
-        // Even to odd: connect to row and row-1
-        if (nextTile.row === tile.row || nextTile.row === tile.row - 1) {
-          tile.connections.push(nextTile.id);
-        }
+    // Define potential neighbors based on honeycomb geometry
+    const neighborOffsets = isOddRow
+      ? [
+          { dc: 0, dr: -1 }, // top-left
+          { dc: 1, dr: -1 }, // top-right
+          { dc: -1, dr: 0 }, // left
+          { dc: 1, dr: 0 }, // right
+          { dc: 0, dr: 1 }, // bottom-left
+          { dc: 1, dr: 1 }, // bottom-right
+        ]
+      : [
+          { dc: -1, dr: -1 }, // top-left
+          { dc: 0, dr: -1 }, // top-right
+          { dc: -1, dr: 0 }, // left
+          { dc: 1, dr: 0 }, // right
+          { dc: -1, dr: 1 }, // bottom-left
+          { dc: 0, dr: 1 }, // bottom-right
+        ];
+
+    neighborOffsets.forEach(({ dc, dr }) => {
+      const neighborCol = col + dc;
+      const neighborRow = row + dr;
+      const neighbor = tiles.find(
+        (t) => t.col === neighborCol && t.row === neighborRow,
+      );
+      if (neighbor && !tile.connections.includes(neighbor.id)) {
+        tile.connections.push(neighbor.id);
       }
     });
+  });
+
+  // Set first column tiles as available (starting points)
+  tiles.forEach((tile) => {
+    if (tile.col === 0) {
+      tile.status = "available";
+    }
   });
 
   return tiles;
