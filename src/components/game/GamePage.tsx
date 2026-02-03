@@ -6,6 +6,10 @@ import {
   type TileState,
   type BoardConfig,
 } from "./GameBoard";
+import { QuestionModal } from "./QuestionModal";
+import { FailModal } from "./FailModal";
+import { getRandomQuestion } from "./mockQuestions";
+import type { MultipleChoiceQuestion } from "./types";
 import {
   Trophy,
   RotateCcw,
@@ -69,8 +73,16 @@ export function GamePage({
     completeTile,
     resetGame,
   } = useGameLogic(initialTiles, boardConfig.columns);
+
   const [selectedTile, setSelectedTile] = useState<TileState | null>(null);
+  const [currentQuestion, setCurrentQuestion] =
+    useState<MultipleChoiceQuestion | null>(null);
   const [showQuestion, setShowQuestion] = useState(false);
+  const [showFailModal, setShowFailModal] = useState(false);
+  const [failData, setFailData] = useState<{
+    explanation: string;
+    correctAnswer: string;
+  } | null>(null);
 
   const completedCount = tiles.filter((t) => t.status === "completed").length;
   const totalTiles = tiles.length;
@@ -80,20 +92,56 @@ export function GamePage({
     if (tile.status === "locked") return;
     selectTile(tile);
     setSelectedTile(tile);
+
+    // Get a random question based on tile difficulty
+    const question = getRandomQuestion(tile.difficulty);
+    setCurrentQuestion(question);
     setShowQuestion(true);
   };
 
-  const handleAnswerQuestion = (correct: boolean) => {
-    if (selectedTile && correct) {
+  const handleSubmitAnswer = (selectedOptionId: string) => {
+    if (!currentQuestion || !selectedTile) return;
+
+    const isCorrect = selectedOptionId === currentQuestion.correctOptionId;
+
+    if (isCorrect) {
+      // Correct answer - complete the tile
       completeTile(selectedTile.id);
+      setShowQuestion(false);
+      setSelectedTile(null);
+      setCurrentQuestion(null);
+    } else {
+      // Wrong answer - show fail modal
+      const correctOption = currentQuestion.options.find(
+        (opt) => opt.id === currentQuestion.correctOptionId,
+      );
+      setFailData({
+        explanation: currentQuestion.explanation,
+        correctAnswer: correctOption?.text || "",
+      });
+      setShowQuestion(false);
+      setShowFailModal(true);
     }
+  };
+
+  const handlePass = () => {
+    // Pass returns to game board without completing tile
     setShowQuestion(false);
     setSelectedTile(null);
+    setCurrentQuestion(null);
   };
 
   const handleCloseQuestion = () => {
     setShowQuestion(false);
     setSelectedTile(null);
+    setCurrentQuestion(null);
+  };
+
+  const handleCloseFailModal = () => {
+    setShowFailModal(false);
+    setFailData(null);
+    setSelectedTile(null);
+    setCurrentQuestion(null);
   };
 
   return (
@@ -268,66 +316,22 @@ export function GamePage({
       </div>
 
       {/* Question Modal */}
-      {showQuestion && selectedTile && (
-        <div
-          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
-          onClick={handleCloseQuestion}
-        >
-          <div
-            className="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4">
-              <span
-                className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                  selectedTile.difficulty === "easy"
-                    ? "bg-amber-100 text-amber-700"
-                    : selectedTile.difficulty === "medium"
-                      ? "bg-pink-100 text-pink-700"
-                      : "bg-blue-100 text-blue-700"
-                }`}
-              >
-                {selectedTile.difficulty.toUpperCase()}
-              </span>
-            </div>
+      {showQuestion && currentQuestion && (
+        <QuestionModal
+          question={currentQuestion}
+          onSubmit={handleSubmitAnswer}
+          onPass={handlePass}
+          onClose={handleCloseQuestion}
+        />
+      )}
 
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
-              {selectedTile.title}
-            </h2>
-            <p className="text-slate-600 mb-6">{selectedTile.description}</p>
-
-            <div className="bg-slate-100 rounded-lg p-4 mb-6">
-              <p className="text-slate-800 font-medium">
-                Sample Question: What is 2 + 2?
-              </p>
-              <p className="text-slate-500 text-sm mt-2">
-                (This is a placeholder - real questions would go here)
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => handleAnswerQuestion(true)}
-                className="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                Correct Answer
-              </button>
-              <button
-                onClick={() => handleAnswerQuestion(false)}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 px-4 rounded-lg font-medium transition-colors"
-              >
-                Wrong Answer
-              </button>
-            </div>
-
-            <button
-              onClick={handleCloseQuestion}
-              className="w-full mt-3 text-slate-500 hover:text-slate-700 py-2 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+      {/* Fail Modal */}
+      {showFailModal && failData && (
+        <FailModal
+          explanation={failData.explanation}
+          correctAnswer={failData.correctAnswer}
+          onClose={handleCloseFailModal}
+        />
       )}
 
       {/* Victory Modal */}
