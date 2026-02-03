@@ -34,15 +34,14 @@ function getOverlayIcon(status: TileState["status"]) {
   }
 }
 
-// Flat-top hexagon geometry constants for proper tessellation
+// Flat-top hexagon geometry constants with 4px gap
 // For a flat-top hexagon: width = 92px, height = 80px
-// Horizontal spacing = width * 0.75 (so the angled edges touch)
-// Vertical spacing = height (full height between rows)
-// Odd rows are offset right by half the width
+// Add gap to spacing calculations
 const HEX_WIDTH = 92; // Width of flat-top hexagon
 const HEX_HEIGHT = 80; // Height of flat-top hexagon
-const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75; // 69px - horizontal distance between column centers
-const HEX_VERT_SPACING = HEX_HEIGHT; // Full height between rows
+const GAP = 4; // Gap between hexagons
+const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75 + GAP; // 73px - horizontal distance between column centers
+const HEX_VERT_SPACING = HEX_HEIGHT * 0.75 + GAP; // 64px - vertical distance between row centers
 
 export function GameBoard({
   onTileClick,
@@ -54,7 +53,7 @@ export function GameBoard({
   const getTilePosition = (col: number, row: number) => {
     const isOddRow = row % 2 === 1;
     const x = col * HEX_HORIZ_SPACING + (isOddRow ? HEX_HORIZ_SPACING / 2 : 0);
-    const y = row * HEX_VERT_SPACING * 0.75; // Rows overlap by 25% for proper tessellation
+    const y = row * HEX_VERT_SPACING;
     return { x, y };
   };
 
@@ -63,7 +62,7 @@ export function GameBoard({
   const maxRow = Math.max(...tiles.map((t) => t.row));
   const boardWidth =
     maxCol * HEX_HORIZ_SPACING + HEX_WIDTH + HEX_HORIZ_SPACING / 2;
-  const boardHeight = maxRow * HEX_VERT_SPACING * 0.75 + HEX_HEIGHT;
+  const boardHeight = maxRow * HEX_VERT_SPACING + HEX_HEIGHT;
 
   return (
     <div
