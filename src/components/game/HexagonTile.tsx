@@ -47,7 +47,7 @@ export function HexagonTile({
         </div>
       )}
 
-      {/* Hexagon Container - flat-top hexagon (rotated 90deg from pointy-top) */}
+      {/* Hexagon Container - pointy-top hexagon */}
       <button
         type="button"
         onClick={onClick}
@@ -55,14 +55,14 @@ export function HexagonTile({
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
         className={cn(
-          "relative w-[92px] h-20 transition-all duration-200",
+          "relative w-[70px] h-[80px] transition-all duration-200",
           !disabled &&
             "cursor-pointer hover:scale-110 hover:-translate-y-1 active:scale-95",
           disabled && "opacity-50 cursor-not-allowed",
         )}
       >
-        {/* Hexagon SVG with inner shadow - flat-top orientation */}
-        <svg viewBox="0 0 115 100" className="w-full h-full drop-shadow-lg">
+        {/* Pointy-top Hexagon SVG */}
+        <svg viewBox="0 0 70 80" className="w-full h-full drop-shadow-lg">
           <defs>
             {/* Gradient for the hexagon fill */}
             <linearGradient
@@ -103,9 +103,9 @@ export function HexagonTile({
               <feComponentTransfer in="SourceAlpha">
                 <feFuncA type="table" tableValues="1 0" />
               </feComponentTransfer>
-              <feGaussianBlur stdDeviation="4" />
-              <feOffset dx="0" dy="4" result="offsetblur" />
-              <feFlood floodColor="rgba(0,0,0,0.5)" result="color" />
+              <feGaussianBlur stdDeviation="3" />
+              <feOffset dx="0" dy="3" result="offsetblur" />
+              <feFlood floodColor="rgba(0,0,0,0.4)" result="color" />
               <feComposite in2="offsetblur" operator="in" />
               <feComposite in2="SourceAlpha" operator="in" />
               <feMerge>
@@ -113,27 +113,21 @@ export function HexagonTile({
                 <feMergeNode />
               </feMerge>
             </filter>
-
-            {/* Clip path for flat-top hexagon shape */}
-            <clipPath id="hex-clip">
-              <polygon points="28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50" />
-            </clipPath>
           </defs>
 
-          {/* Main flat-top hexagon with gradient and inner shadow */}
+          {/* Pointy-top hexagon: point at top and bottom */}
           <polygon
-            points="28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50"
+            points="35,0 70,20 70,60 35,80 0,60 0,20"
             fill={`url(#hex-gradient-${difficulty})`}
             filter={`url(#inner-shadow-${difficulty})`}
             stroke="rgba(0,0,0,0.3)"
-            strokeWidth="2"
+            strokeWidth="1.5"
           />
 
           {/* Highlight at top for 3D effect */}
           <polygon
-            points="30,5 85,5 100,20 85,15 30,15 15,20"
-            fill="rgba(255,255,255,0.3)"
-            clipPath="url(#hex-clip)"
+            points="35,4 62,20 62,26 35,14 8,26 8,20"
+            fill="rgba(255,255,255,0.25)"
           />
         </svg>
 
