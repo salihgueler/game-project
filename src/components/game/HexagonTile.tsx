@@ -11,6 +11,7 @@ interface HexagonTileProps {
   onClick?: () => void;
   disabled?: boolean;
   className?: string;
+  rotated?: boolean; // Rotate hexagon 60 degrees (flat-top instead of pointy-top)
 }
 
 const difficultyLabels: Record<DifficultyLevel, string> = {
@@ -27,6 +28,7 @@ export function HexagonTile({
   onClick,
   disabled = false,
   className,
+  rotated = false,
 }: HexagonTileProps) {
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -60,6 +62,7 @@ export function HexagonTile({
             "cursor-pointer hover:scale-110 hover:-translate-y-1 active:scale-95",
           disabled && "opacity-50 cursor-not-allowed",
         )}
+        style={rotated ? { transform: "rotate(30deg)" } : undefined}
       >
         {/* Hexagon SVG with inner shadow */}
         <svg viewBox="0 0 100 115" className="w-full h-full drop-shadow-lg">
@@ -139,7 +142,10 @@ export function HexagonTile({
 
         {/* Overlay content (icon/image) */}
         {overlay && (
-          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+          <div
+            className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none"
+            style={rotated ? { transform: "rotate(-30deg)" } : undefined}
+          >
             {overlay}
           </div>
         )}

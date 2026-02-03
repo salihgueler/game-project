@@ -112,6 +112,7 @@ export function GameBoard({
       {/* Hexagon tiles - absolutely positioned */}
       {tiles.map((tile) => {
         const pos = getTilePosition(tile.col, tile.row);
+        const isEvenCol = tile.col % 2 === 0;
         return (
           <div
             key={tile.id}
@@ -128,6 +129,7 @@ export function GameBoard({
               overlay={getOverlayIcon(tile.status)}
               onClick={() => onTileClick(tile)}
               disabled={tile.status === "locked"}
+              rotated={isEvenCol}
               className={
                 tile.id === currentTileId
                   ? "ring-4 ring-yellow-400 ring-offset-2 ring-offset-slate-800 rounded-full"
