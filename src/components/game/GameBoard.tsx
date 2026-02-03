@@ -34,16 +34,16 @@ function getOverlayIcon(status: TileState["status"]) {
   }
 }
 
-// Flat-top hexagon geometry constants with 4px gap
+// Flat-top hexagon geometry constants for honeycomb pattern with 4px gap
 // For a flat-top hexagon: width = 92px, height = 80px
-// Horizontal spacing between centers = width + gap
-// Vertical spacing between row centers = height + gap
+// In honeycomb: horizontal spacing = width * 0.75 + gap (hexagons interlock horizontally)
+// Vertical spacing = height * 0.5 + gap (hexagons interlock vertically)
 // Odd rows are offset right by half the horizontal spacing
 const HEX_WIDTH = 92; // Width of flat-top hexagon
 const HEX_HEIGHT = 80; // Height of flat-top hexagon
 const GAP = 4; // Gap between hexagons
-const HEX_HORIZ_SPACING = HEX_WIDTH + GAP; // 96px - full width plus gap
-const HEX_VERT_SPACING = HEX_HEIGHT + GAP; // 84px - full height plus gap
+const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75 + GAP; // 73px - interlocking horizontal spacing
+const HEX_VERT_SPACING = HEX_HEIGHT * 0.5 + GAP; // 44px - interlocking vertical spacing
 
 export function GameBoard({
   onTileClick,
