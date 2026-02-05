@@ -187,7 +187,7 @@ export function generateBoard(
     const { row, col } = tile;
     const isOddCol = col % 2 === 1;
 
-    // Connect to tiles in the next column (col + 1)
+    // Connect to tiles in the next column (col + 1) - diagonal movement
     const nextColTiles = tiles.filter((t) => t.col === col + 1);
 
     nextColTiles.forEach((nextTile) => {
@@ -201,6 +201,16 @@ export function generateBoard(
         if (nextTile.row === row || nextTile.row === row - 1) {
           tile.connections.push(nextTile.id);
         }
+      }
+    });
+
+    // Connect to vertical neighbors (same column, adjacent rows)
+    const verticalNeighbors = tiles.filter(
+      (t) => t.col === col && Math.abs(t.row - row) === 1,
+    );
+    verticalNeighbors.forEach((neighbor) => {
+      if (!tile.connections.includes(neighbor.id)) {
+        tile.connections.push(neighbor.id);
       }
     });
   });
