@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Copy, Lightbulb, SkipForward, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CodeEditor } from "./CodeEditor";
 import type { CodingQuestion, GeneralKnowledgeQuestion } from "./types";
 
 interface EditorPanelProps {
@@ -45,28 +46,36 @@ export function EditorPanel({
       <div className="flex-1 basis-1/2 flex flex-col min-h-0">
         <Card className="bg-amber-400 border-amber-500 flex-1 flex flex-col">
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-900 text-lg">
+            <CardTitle className="text-slate-900 text-lg md:text-xl">
               {isCoding ? "Code Editor" : "Your Answer"}
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex-1 flex flex-col">
-            <textarea
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder={
-                isCoding
-                  ? "Write your code here..."
-                  : (question as GeneralKnowledgeQuestion).placeholder ||
-                    "Type your answer here..."
-              }
-              className={`flex-1 w-full p-4 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 resize-none focus:outline-none focus:border-slate-900 ${
-                isCoding ? "font-mono text-sm" : "text-base"
-              }`}
-              spellCheck={!isCoding}
-            />
+          <CardContent className="flex-1 flex flex-col min-h-0">
+            {isCoding ? (
+              <CodeEditor
+                value={code}
+                onChange={setCode}
+                language={(question as CodingQuestion).language}
+                placeholder="Write your code here..."
+              />
+            ) : (
+              <textarea
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={
+                  (question as GeneralKnowledgeQuestion).placeholder ||
+                  "Type your answer here..."
+                }
+                className="flex-1 w-full p-4 rounded-xl border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg md:text-xl leading-relaxed resize-none focus:outline-none focus:border-slate-900"
+                spellCheck={true}
+              />
+            )}
             {isCoding && (
-              <div className="mt-3 text-xs text-slate-700">
-                Language: {(question as CodingQuestion).language}
+              <div className="mt-3 text-sm md:text-base text-slate-700">
+                Language:{" "}
+                <span className="font-medium">
+                  {(question as CodingQuestion).language}
+                </span>
               </div>
             )}
           </CardContent>
@@ -78,35 +87,37 @@ export function EditorPanel({
         {/* Question Card */}
         <Card className="bg-amber-400 border-amber-500">
           <CardHeader className="pb-2">
-            <CardTitle className="text-slate-900 text-lg">
+            <CardTitle className="text-slate-900 text-lg md:text-xl">
               {tileTitle}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-800 text-sm">{question.question}</p>
+            <p className="text-slate-800 text-base md:text-lg leading-relaxed">
+              {question.question}
+            </p>
             {isCoding && (
               <>
-                <div className="mt-3 p-3 bg-slate-900 rounded-lg">
-                  <p className="text-slate-400 text-xs mb-2">
+                <div className="mt-4 p-4 bg-slate-900 rounded-xl">
+                  <p className="text-slate-400 text-sm md:text-base mb-2">
                     Expected behavior:
                   </p>
-                  <p className="text-green-400 text-sm font-mono">
+                  <p className="text-green-400 text-base md:text-lg font-mono">
                     {(question as CodingQuestion).expectedOutput}
                   </p>
                 </div>
-                <div className="mt-3">
-                  <p className="text-slate-700 text-xs font-medium mb-2">
+                <div className="mt-4">
+                  <p className="text-slate-700 text-sm md:text-base font-medium mb-2">
                     Test Cases:
                   </p>
-                  <div className="space-y-1">
+                  <div className="space-y-2">
                     {(question as CodingQuestion).testCases.map((tc, idx) => (
                       <div
                         key={idx}
-                        className="text-xs bg-amber-200 p-2 rounded font-mono"
+                        className="text-sm md:text-base bg-amber-200 p-3 rounded-lg font-mono"
                       >
                         <span className="text-slate-600">{tc.input}</span>
                         <span className="text-slate-500"> → </span>
-                        <span className="text-slate-900">
+                        <span className="text-slate-900 font-medium">
                           {tc.expectedOutput}
                         </span>
                       </div>
@@ -119,30 +130,30 @@ export function EditorPanel({
         </Card>
 
         {/* Action Buttons */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             onClick={handleCopyToClipboard}
-            className="flex items-center gap-1.5 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-3 py-2 rounded-lg text-sm transition-colors"
+            className="flex items-center gap-2 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors"
           >
-            <Copy className="w-4 h-4" />
-            {copied ? "Copied!" : "Copy"}
+            <Copy className="w-4 h-4 md:w-5 md:h-5" />
+            {copied ? "Copied!" : "Copy to clipboard"}
           </button>
           <button
             onClick={() => setShowHint(!showHint)}
-            className={`flex items-center gap-1.5 border-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+            className={`flex items-center gap-2 border-2 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors ${
               showHint
                 ? "bg-blue-400 border-blue-500 text-slate-900"
                 : "bg-amber-400 border-amber-500 hover:bg-amber-300 text-slate-800"
             }`}
           >
-            <Lightbulb className="w-4 h-4" />
+            <Lightbulb className="w-4 h-4 md:w-5 md:h-5" />
             Hint
           </button>
           <button
             onClick={onPass}
-            className="flex items-center gap-1.5 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-3 py-2 rounded-lg text-sm transition-colors ml-auto"
+            className="flex items-center gap-2 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors ml-auto"
           >
-            <SkipForward className="w-4 h-4" />
+            <SkipForward className="w-4 h-4 md:w-5 md:h-5" />
             Pass
           </button>
         </div>
@@ -150,8 +161,8 @@ export function EditorPanel({
         {/* Hint Display */}
         {showHint && (
           <Card className="bg-blue-100 border-blue-400">
-            <CardContent className="py-3">
-              <p className="text-blue-800 text-sm">
+            <CardContent className="py-4">
+              <p className="text-blue-800 text-base md:text-lg">
                 <span className="font-bold">💡 Hint:</span> {question.hint}
               </p>
             </CardContent>
@@ -162,14 +173,14 @@ export function EditorPanel({
         <button
           onClick={handleSubmit}
           disabled={!code.trim()}
-          className={`w-full py-3 rounded-lg font-bold border-2 transition-all flex items-center justify-center gap-2 ${
+          className={`w-full py-4 rounded-xl font-bold text-lg md:text-xl border-2 transition-all flex items-center justify-center gap-2 ${
             code.trim()
               ? "bg-slate-900 border-slate-700 text-white hover:bg-slate-800"
               : "bg-amber-300 border-amber-500 text-slate-500 cursor-not-allowed"
           }`}
         >
-          <Play className="w-4 h-4" />
-          Submit Answer
+          <Play className="w-5 h-5 md:w-6 md:h-6" />
+          Submit
         </button>
       </div>
     </div>
