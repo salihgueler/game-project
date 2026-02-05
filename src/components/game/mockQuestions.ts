@@ -1,10 +1,14 @@
-import type { MultipleChoiceQuestion } from "./types";
+import type {
+  MultipleChoiceQuestion,
+  CodingQuestion,
+  GeneralKnowledgeQuestion,
+  Question,
+} from "./types";
 
-export const mockQuestions: MultipleChoiceQuestion[] = [
-  // Easy Questions
+export const multipleChoiceQuestions: MultipleChoiceQuestion[] = [
   {
-    id: "q1",
-    type: "multiple-choice-single",
+    id: "mc1",
+    type: "multiple-choice",
     difficulty: "easy",
     question:
       "What is the correct way to declare a variable in JavaScript that cannot be reassigned?",
@@ -20,8 +24,8 @@ export const mockQuestions: MultipleChoiceQuestion[] = [
       "The 'const' keyword declares a constant variable that cannot be reassigned after initialization.",
   },
   {
-    id: "q2",
-    type: "multiple-choice-single",
+    id: "mc2",
+    type: "multiple-choice",
     difficulty: "easy",
     question:
       "Which method is used to add an element to the end of an array in JavaScript?",
@@ -34,45 +38,11 @@ export const mockQuestions: MultipleChoiceQuestion[] = [
     correctOptionId: "b",
     hint: "This method 'pushes' the element onto the array.",
     explanation:
-      "The push() method adds one or more elements to the end of an array and returns the new length.",
+      "The push() method adds one or more elements to the end of an array.",
   },
   {
-    id: "q3",
-    type: "multiple-choice-single",
-    difficulty: "easy",
-    question: "What will be the output of: typeof null",
-    options: [
-      { id: "a", text: '"null"' },
-      { id: "b", text: '"undefined"' },
-      { id: "c", text: '"object"' },
-      { id: "d", text: '"boolean"' },
-    ],
-    correctOptionId: "c",
-    hint: "This is a well-known JavaScript quirk.",
-    explanation:
-      "Due to a historical bug in JavaScript, typeof null returns 'object' instead of 'null'.",
-  },
-  {
-    id: "q4",
-    type: "multiple-choice-single",
-    difficulty: "easy",
-    question: "Which symbol is used for single-line comments in JavaScript?",
-    options: [
-      { id: "a", text: "/* */" },
-      { id: "b", text: "#" },
-      { id: "c", text: "//" },
-      { id: "d", text: "--" },
-    ],
-    correctOptionId: "c",
-    hint: "It uses two forward slashes.",
-    explanation:
-      "Single-line comments in JavaScript start with // and continue to the end of the line.",
-  },
-
-  // Medium Questions
-  {
-    id: "q5",
-    type: "multiple-choice-single",
+    id: "mc3",
+    type: "multiple-choice",
     difficulty: "medium",
     question: "What is the output of the following code?",
     codeSnippet: `console.log([1, 2, 3].map(x => x * 2).filter(x => x > 2));`,
@@ -88,61 +58,8 @@ export const mockQuestions: MultipleChoiceQuestion[] = [
       "map() doubles: [2, 4, 6], then filter() keeps values > 2: [4, 6].",
   },
   {
-    id: "q6",
-    type: "multiple-choice-single",
-    difficulty: "medium",
-    question:
-      "Which of the following correctly creates a Promise that resolves after 1 second?",
-    options: [
-      { id: "a", text: "new Promise(resolve => setTimeout(resolve, 1000))" },
-      { id: "b", text: "Promise.timeout(1000)" },
-      { id: "c", text: "new Promise(setTimeout(1000))" },
-      { id: "d", text: "Promise.delay(1000)" },
-    ],
-    correctOptionId: "a",
-    hint: "You need to pass a function to the Promise constructor.",
-    explanation:
-      "The Promise constructor takes an executor function with resolve/reject parameters. setTimeout calls resolve after 1000ms.",
-  },
-  {
-    id: "q7",
-    type: "multiple-choice-single",
-    difficulty: "medium",
-    question: "What does the spread operator (...) do in this context?",
-    codeSnippet: `const arr1 = [1, 2];
-const arr2 = [...arr1, 3, 4];`,
-    options: [
-      { id: "a", text: "Creates a reference to arr1" },
-      { id: "b", text: "Copies arr1 elements into arr2" },
-      { id: "c", text: "Throws an error" },
-      { id: "d", text: "Creates a nested array" },
-    ],
-    correctOptionId: "b",
-    hint: "The spread operator expands an iterable into individual elements.",
-    explanation:
-      "The spread operator copies all elements from arr1 into arr2, resulting in [1, 2, 3, 4].",
-  },
-  {
-    id: "q8",
-    type: "multiple-choice-single",
-    difficulty: "medium",
-    question: "What is the purpose of the 'useEffect' hook in React?",
-    options: [
-      { id: "a", text: "To manage component state" },
-      { id: "b", text: "To perform side effects in function components" },
-      { id: "c", text: "To create new components" },
-      { id: "d", text: "To style components" },
-    ],
-    correctOptionId: "b",
-    hint: "Think about what 'effect' means in the context of React.",
-    explanation:
-      "useEffect is used for side effects like data fetching, subscriptions, or DOM manipulation in function components.",
-  },
-
-  // Hard Questions
-  {
-    id: "q9",
-    type: "multiple-choice-single",
+    id: "mc4",
+    type: "multiple-choice",
     difficulty: "hard",
     question: "What is the output of the following code?",
     codeSnippet: `const obj = { a: 1, b: 2 };
@@ -157,83 +74,183 @@ console.log(a, b);`,
     correctOptionId: "c",
     hint: "Pay attention to the destructuring syntax with renaming.",
     explanation:
-      "The destructuring renames 'a' to 'x' and 'b' to 'y'. Variables 'a' and 'b' are never declared, causing a ReferenceError.",
+      "The destructuring renames 'a' to 'x' and 'b' to 'y'. Variables 'a' and 'b' are never declared.",
+  },
+];
+
+export const codingQuestions: CodingQuestion[] = [
+  {
+    id: "code1",
+    type: "coding",
+    difficulty: "easy",
+    question: "Write a function that returns the sum of two numbers.",
+    language: "javascript",
+    starterCode: `function sum(a, b) {
+  // Your code here
+}`,
+    expectedOutput: "The function should return the sum of a and b",
+    testCases: [
+      { input: "sum(2, 3)", expectedOutput: "5" },
+      { input: "sum(-1, 1)", expectedOutput: "0" },
+      { input: "sum(0, 0)", expectedOutput: "0" },
+    ],
+    hint: "Use the + operator to add the two parameters.",
+    explanation: "Simply return a + b to get the sum of two numbers.",
   },
   {
-    id: "q10",
-    type: "multiple-choice-single",
-    difficulty: "hard",
-    question:
-      "What is the time complexity of Array.prototype.includes() in JavaScript?",
-    options: [
-      { id: "a", text: "O(1)" },
-      { id: "b", text: "O(log n)" },
-      { id: "c", text: "O(n)" },
-      { id: "d", text: "O(n²)" },
+    id: "code2",
+    type: "coding",
+    difficulty: "easy",
+    question: "Write a function that returns the larger of two numbers.",
+    language: "javascript",
+    starterCode: `function max(a, b) {
+  // Your code here
+}`,
+    expectedOutput: "The function should return the larger number",
+    testCases: [
+      { input: "max(5, 3)", expectedOutput: "5" },
+      { input: "max(1, 10)", expectedOutput: "10" },
+      { input: "max(7, 7)", expectedOutput: "7" },
     ],
-    correctOptionId: "c",
-    hint: "Think about how the method searches through the array.",
-    explanation:
-      "Array.includes() performs a linear search, checking each element until it finds a match or reaches the end, resulting in O(n) complexity.",
+    hint: "You can use Math.max() or a conditional statement.",
+    explanation: "Use Math.max(a, b) or return a > b ? a : b.",
   },
   {
-    id: "q11",
-    type: "multiple-choice-single",
-    difficulty: "hard",
-    question: "What will be logged to the console?",
-    codeSnippet: `async function foo() {
-  return 1;
-}
-console.log(foo());`,
-    options: [
-      { id: "a", text: "1" },
-      { id: "b", text: "Promise { 1 }" },
-      { id: "c", text: "Promise { <pending> }" },
-      { id: "d", text: "undefined" },
+    id: "code3",
+    type: "coding",
+    difficulty: "medium",
+    question: "Write a function that reverses a string.",
+    language: "javascript",
+    starterCode: `function reverseString(str) {
+  // Your code here
+}`,
+    expectedOutput: "The function should return the reversed string",
+    testCases: [
+      { input: 'reverseString("hello")', expectedOutput: '"olleh"' },
+      { input: 'reverseString("world")', expectedOutput: '"dlrow"' },
+      { input: 'reverseString("")', expectedOutput: '""' },
     ],
-    correctOptionId: "c",
-    hint: "Async functions always return a Promise.",
-    explanation:
-      "Async functions return a Promise. When logged synchronously, the Promise is still pending. It resolves to 1 asynchronously.",
+    hint: "Try splitting the string into an array, reversing it, and joining back.",
+    explanation: "Use str.split('').reverse().join('') to reverse a string.",
   },
   {
-    id: "q12",
-    type: "multiple-choice-single",
-    difficulty: "hard",
-    question: "Which statement about JavaScript closures is TRUE?",
-    options: [
-      {
-        id: "a",
-        text: "Closures can only access variables from the immediate parent scope",
-      },
-      {
-        id: "b",
-        text: "Closures retain access to variables from their lexical scope even after the outer function returns",
-      },
-      { id: "c", text: "Closures are only created when using arrow functions" },
-      { id: "d", text: "Closures cannot access global variables" },
+    id: "code4",
+    type: "coding",
+    difficulty: "medium",
+    question: "Write a function that checks if a number is prime.",
+    language: "javascript",
+    starterCode: `function isPrime(n) {
+  // Your code here
+}`,
+    expectedOutput: "Return true if n is prime, false otherwise",
+    testCases: [
+      { input: "isPrime(7)", expectedOutput: "true" },
+      { input: "isPrime(4)", expectedOutput: "false" },
+      { input: "isPrime(2)", expectedOutput: "true" },
     ],
-    correctOptionId: "b",
-    hint: "Think about how inner functions remember their surrounding scope.",
-    explanation:
-      "A closure is formed when a function retains access to its lexical scope, even when executed outside that scope.",
+    hint: "A prime number is only divisible by 1 and itself.",
+    explanation: "Check if n is divisible by any number from 2 to sqrt(n).",
   },
+  {
+    id: "code5",
+    type: "coding",
+    difficulty: "hard",
+    question: "Write a function that finds the nth Fibonacci number.",
+    language: "javascript",
+    starterCode: `function fibonacci(n) {
+  // Your code here
+}`,
+    expectedOutput: "Return the nth Fibonacci number (0-indexed)",
+    testCases: [
+      { input: "fibonacci(0)", expectedOutput: "0" },
+      { input: "fibonacci(1)", expectedOutput: "1" },
+      { input: "fibonacci(10)", expectedOutput: "55" },
+    ],
+    hint: "Each Fibonacci number is the sum of the two preceding ones.",
+    explanation: "Use iteration or recursion: F(n) = F(n-1) + F(n-2).",
+  },
+];
+
+export const generalKnowledgeQuestions: GeneralKnowledgeQuestion[] = [
+  {
+    id: "gk1",
+    type: "general-knowledge",
+    difficulty: "easy",
+    question: "What does HTML stand for?",
+    acceptableAnswers: [
+      "hypertext markup language",
+      "hyper text markup language",
+    ],
+    placeholder: "Type your answer here...",
+    hint: "It's a markup language used for creating web pages.",
+    explanation: "HTML stands for HyperText Markup Language.",
+  },
+  {
+    id: "gk2",
+    type: "general-knowledge",
+    difficulty: "easy",
+    question: "What does CSS stand for?",
+    acceptableAnswers: ["cascading style sheets", "cascading style sheet"],
+    placeholder: "Type your answer here...",
+    hint: "It's used for styling web pages.",
+    explanation: "CSS stands for Cascading Style Sheets.",
+  },
+  {
+    id: "gk3",
+    type: "general-knowledge",
+    difficulty: "medium",
+    question: "What year was JavaScript created?",
+    acceptableAnswers: ["1995"],
+    placeholder: "Enter the year...",
+    hint: "It was created by Brendan Eich at Netscape.",
+    explanation: "JavaScript was created in 1995 by Brendan Eich.",
+  },
+  {
+    id: "gk4",
+    type: "general-knowledge",
+    difficulty: "medium",
+    question: "Who created the Linux operating system?",
+    acceptableAnswers: ["linus torvalds", "linus", "torvalds"],
+    placeholder: "Type the name...",
+    hint: "His first name is also in the name 'Linux'.",
+    explanation: "Linux was created by Linus Torvalds in 1991.",
+  },
+  {
+    id: "gk5",
+    type: "general-knowledge",
+    difficulty: "hard",
+    question: "What is the time complexity of binary search?",
+    acceptableAnswers: ["o(log n)", "o(logn)", "log n", "logn", "logarithmic"],
+    placeholder: "e.g., O(n), O(log n)...",
+    hint: "The search space is halved with each comparison.",
+    explanation: "Binary search has O(log n) time complexity.",
+  },
+];
+
+export const allQuestions: Question[] = [
+  ...multipleChoiceQuestions,
+  ...codingQuestions,
+  ...generalKnowledgeQuestions,
 ];
 
 // Get a random question by difficulty
 export function getRandomQuestion(
   difficulty: "easy" | "medium" | "hard",
-): MultipleChoiceQuestion {
-  const filteredQuestions = mockQuestions.filter(
-    (q) => q.difficulty === difficulty,
-  );
-  const randomIndex = Math.floor(Math.random() * filteredQuestions.length);
-  return filteredQuestions[randomIndex];
+): Question {
+  const filtered = allQuestions.filter((q) => q.difficulty === difficulty);
+  const randomIndex = Math.floor(Math.random() * filtered.length);
+  return filtered[randomIndex];
 }
 
-// Get questions by difficulty
-export function getQuestionsByDifficulty(
+// Get a random question by type and difficulty
+export function getRandomQuestionByType(
+  type: "multiple-choice" | "coding" | "general-knowledge",
   difficulty: "easy" | "medium" | "hard",
-): MultipleChoiceQuestion[] {
-  return mockQuestions.filter((q) => q.difficulty === difficulty);
+): Question | null {
+  const filtered = allQuestions.filter(
+    (q) => q.type === type && q.difficulty === difficulty,
+  );
+  if (filtered.length === 0) return null;
+  const randomIndex = Math.floor(Math.random() * filtered.length);
+  return filtered[randomIndex];
 }
