@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Lightbulb, SkipForward, X } from "lucide-react";
+import { Copy, Lightbulb, SkipForward } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MultipleChoiceQuestion } from "./types";
 
@@ -8,7 +8,6 @@ interface QuestionPanelProps {
   tileTitle: string;
   onSubmit: (selectedOptionId: string) => void;
   onPass: () => void;
-  onClose: () => void;
 }
 
 export function QuestionPanel({
@@ -16,7 +15,6 @@ export function QuestionPanel({
   tileTitle,
   onSubmit,
   onPass,
-  onClose,
 }: QuestionPanelProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
@@ -44,17 +42,7 @@ export function QuestionPanel({
       {/* Question Header */}
       <Card className="bg-amber-400 border-amber-500">
         <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-slate-900 text-lg">
-              {tileTitle}
-            </CardTitle>
-            <button
-              onClick={onClose}
-              className="text-slate-700 hover:text-slate-900 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <CardTitle className="text-slate-900 text-lg">{tileTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-slate-800 text-sm">{question.question}</p>

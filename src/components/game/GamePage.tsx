@@ -131,12 +131,6 @@ export function GamePage({
     setCurrentQuestion(null);
   };
 
-  const handleCloseQuestion = () => {
-    setShowQuestion(false);
-    setSelectedTile(null);
-    setCurrentQuestion(null);
-  };
-
   const handleCloseFailModal = () => {
     setShowFailModal(false);
     setFailData(null);
@@ -202,7 +196,6 @@ export function GamePage({
                 tileTitle={selectedTile.title}
                 onSubmit={handleSubmitAnswer}
                 onPass={handlePass}
-                onClose={handleCloseQuestion}
               />
             ) : (
               <div className="w-full lg:w-80 flex flex-col gap-4">
