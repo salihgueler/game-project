@@ -15,6 +15,7 @@ import type {
   CodingQuestion,
   GeneralKnowledgeQuestion,
 } from "./types";
+import type { PlayerSettings } from "./SignUpScreen";
 import {
   Trophy,
   RotateCcw,
@@ -27,47 +28,48 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const mockGameData = {
-  banner: {
-    title: "Treasure Hunt Quest",
-    subtitle: "Navigate the mystical islands to find the hidden treasure",
-    currentRound: 3,
-    totalRounds: 10,
-  },
-  player: {
-    name: "Captain Jack",
-    avatar: "🏴‍☠️",
-    level: 12,
-    score: 2450,
-    streak: 5,
-    timeRemaining: "12:45",
-  },
-  gameInfo: {
-    objective:
-      "Complete tiles from START to FINISH by answering questions correctly.",
-    tips: [
-      "Easy tiles (orange) give 10 points",
-      "Medium tiles (pink) give 25 points",
-      "Hard tiles (blue) give 50 points",
-      "Build streaks for bonus multipliers!",
-    ],
-  },
-};
-
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
   tilesPerColumn: 5,
 };
 
 interface GamePageProps {
-  gameData?: typeof mockGameData;
+  playerSettings?: PlayerSettings | null;
   boardConfig?: BoardConfig;
 }
 
 export function GamePage({
-  gameData = mockGameData,
+  playerSettings,
   boardConfig = defaultBoardConfig,
 }: GamePageProps) {
+  // Use player settings or defaults
+  const gameData = {
+    banner: {
+      title: "Treasure Hunt Quest",
+      subtitle: "Navigate the mystical islands to find the hidden treasure",
+      currentRound: 3,
+      totalRounds: 10,
+    },
+    player: {
+      name: playerSettings?.username || "Player",
+      avatar: playerSettings?.avatar || "🏴‍☠️",
+      level: 1,
+      score: 0,
+      streak: 0,
+      timeRemaining: "15:00",
+    },
+    gameInfo: {
+      objective:
+        "Complete tiles from START to FINISH by answering questions correctly.",
+      tips: [
+        "Easy tiles (orange) give 10 points",
+        "Medium tiles (pink) give 25 points",
+        "Hard tiles (blue) give 50 points",
+        "Build streaks for bonus multipliers!",
+      ],
+    },
+  };
+
   const [initialTiles] = useState(() => generateBoard(boardConfig));
   const {
     tiles,
