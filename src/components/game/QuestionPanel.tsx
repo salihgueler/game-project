@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Lightbulb, SkipForward, CheckCircle } from "lucide-react";
+import { Copy, Lightbulb, SkipForward } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MultipleChoiceQuestion } from "./types";
 
@@ -39,19 +39,15 @@ export function QuestionPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Question Card */}
-      <Card className="bg-gradient-to-br from-amber-400 to-orange-500 border-0 shadow-xl shadow-amber-500/20">
+      {/* Question Header */}
+      <Card className="bg-amber-400 border-amber-500">
         <CardHeader className="pb-2">
-          <CardTitle className="text-slate-900 text-lg font-bold">
-            {tileTitle}
-          </CardTitle>
+          <CardTitle className="text-slate-900 text-lg">{tileTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-slate-800 text-sm leading-relaxed">
-            {question.question}
-          </p>
+          <p className="text-slate-800 text-sm">{question.question}</p>
           {question.codeSnippet && (
-            <pre className="mt-4 bg-slate-900 text-green-400 p-4 rounded-xl text-sm overflow-x-auto font-mono shadow-inner">
+            <pre className="mt-3 bg-slate-900 text-green-400 p-3 rounded-lg text-xs overflow-x-auto font-mono">
               {question.codeSnippet}
             </pre>
           )}
@@ -62,17 +58,17 @@ export function QuestionPanel({
       <div className="flex gap-2">
         <button
           onClick={handleCopyToClipboard}
-          className="flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm border border-slate-700 hover:bg-slate-700/50 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-all"
+          className="flex items-center gap-1.5 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-3 py-2 rounded-lg text-sm transition-colors"
         >
           <Copy className="w-4 h-4" />
           {copied ? "Copied!" : "Copy"}
         </button>
         <button
           onClick={() => setShowHint(!showHint)}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+          className={`flex items-center gap-1.5 border-2 px-3 py-2 rounded-lg text-sm transition-colors ${
             showHint
-              ? "bg-cyan-500 text-white shadow-lg shadow-cyan-500/30"
-              : "bg-slate-800/50 backdrop-blur-sm border border-slate-700 hover:bg-slate-700/50 text-white"
+              ? "bg-blue-400 border-blue-500 text-slate-900"
+              : "bg-amber-400 border-amber-500 hover:bg-amber-300 text-slate-800"
           }`}
         >
           <Lightbulb className="w-4 h-4" />
@@ -80,7 +76,7 @@ export function QuestionPanel({
         </button>
         <button
           onClick={onPass}
-          className="flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm border border-slate-700 hover:bg-slate-700/50 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-all ml-auto"
+          className="flex items-center gap-1.5 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-3 py-2 rounded-lg text-sm transition-colors ml-auto"
         >
           <SkipForward className="w-4 h-4" />
           Pass
@@ -89,50 +85,38 @@ export function QuestionPanel({
 
       {/* Hint Display */}
       {showHint && (
-        <Card className="bg-cyan-500/20 backdrop-blur-sm border-cyan-500/50">
-          <CardContent className="py-4">
-            <p className="text-cyan-100 text-sm">
-              <span className="font-bold text-cyan-300">💡 Hint:</span>{" "}
-              {question.hint}
+        <Card className="bg-blue-100 border-blue-400">
+          <CardContent className="py-3">
+            <p className="text-blue-800 text-sm">
+              <span className="font-bold">💡 Hint:</span> {question.hint}
             </p>
           </CardContent>
         </Card>
       )}
 
       {/* Multiple Choice Options */}
-      <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700 flex-1">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-white text-base font-medium">
+      <Card className="bg-amber-400 border-amber-500 flex-1">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-slate-900 text-base">
             Select your answer
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {question.options.map((option) => (
               <button
                 key={option.id}
                 onClick={() => setSelectedOptionId(option.id)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all text-sm group ${
+                className={`w-full text-left p-3 rounded-lg border-2 transition-all text-sm ${
                   selectedOptionId === option.id
-                    ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 border-transparent shadow-lg shadow-amber-500/20"
-                    : "bg-slate-900/50 text-slate-200 border-slate-700 hover:border-amber-500/50 hover:bg-slate-800/50"
+                    ? "bg-slate-900 text-white border-slate-700"
+                    : "bg-amber-200 text-slate-800 border-amber-500 hover:bg-amber-100"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
-                      selectedOptionId === option.id
-                        ? "bg-slate-900 text-white"
-                        : "bg-slate-700 text-slate-300 group-hover:bg-amber-500/20 group-hover:text-amber-400"
-                    }`}
-                  >
-                    {option.id.toUpperCase()}
-                  </span>
-                  <span className="flex-1">{option.text}</span>
-                  {selectedOptionId === option.id && (
-                    <CheckCircle className="w-5 h-5 text-slate-900" />
-                  )}
-                </div>
+                <span className="font-bold mr-2">
+                  {option.id.toUpperCase()}.
+                </span>
+                {option.text}
               </button>
             ))}
           </div>
@@ -141,10 +125,10 @@ export function QuestionPanel({
           <button
             onClick={handleSubmit}
             disabled={!selectedOptionId}
-            className={`w-full mt-6 py-4 rounded-xl font-bold text-lg transition-all ${
+            className={`w-full mt-4 py-3 rounded-lg font-bold border-2 transition-all ${
               selectedOptionId
-                ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:scale-[1.02]"
-                : "bg-slate-700 text-slate-500 cursor-not-allowed"
+                ? "bg-slate-900 border-slate-700 text-white hover:bg-slate-800"
+                : "bg-amber-300 border-amber-500 text-slate-500 cursor-not-allowed"
             }`}
           >
             Submit Answer

@@ -19,7 +19,6 @@ import {
   Clock,
   Award,
   Compass,
-  Sparkles,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -192,7 +191,7 @@ export function GamePage({
           {/* Quick stats */}
           <div className="flex items-center gap-4">
             <div className="hidden md:flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Award className="w-4 h-4 text-amber-400" />
               <span className="text-white font-medium">
                 {gameData.player.score}
               </span>
@@ -206,10 +205,10 @@ export function GamePage({
           </div>
         </header>
 
-        {/* Main game area */}
+        {/* Main game area - equal split */}
         <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
-          {/* Game Board Section */}
-          <div className="flex-1 flex flex-col min-h-0">
+          {/* Game Board Section - 50% */}
+          <div className="flex-1 basis-1/2 flex flex-col min-h-0">
             <div
               ref={boardContainerRef}
               className="flex-1 relative bg-slate-900/60 backdrop-blur-sm rounded-3xl border border-slate-700/50 shadow-2xl overflow-hidden"
@@ -275,8 +274,8 @@ export function GamePage({
             </div>
           </div>
 
-          {/* Side Panel */}
-          <div className="w-full lg:w-96 flex flex-col gap-4 lg:max-h-[calc(100vh-180px)] overflow-y-auto">
+          {/* Side Panel - 50% */}
+          <div className="flex-1 basis-1/2 flex flex-col gap-4 lg:max-h-[calc(100vh-180px)] overflow-y-auto">
             {showQuestion && currentQuestion && selectedTile ? (
               <QuestionPanel
                 question={currentQuestion}
@@ -286,113 +285,119 @@ export function GamePage({
               />
             ) : (
               <>
-                {/* Progress Card */}
-                <Card className="bg-gradient-to-br from-amber-400 to-orange-500 border-0 shadow-xl shadow-amber-500/20">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-amber-900 font-medium">
-                        Progress
-                      </span>
-                      <span className="text-amber-900 font-bold text-lg">
-                        {progressPercent}%
-                      </span>
-                    </div>
-                    <div className="h-3 bg-amber-900/20 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-slate-900 transition-all duration-700 ease-out rounded-full"
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
-                    <div className="flex justify-between mt-2 text-sm text-amber-800">
-                      <span>
+                {/* Game Banner */}
+                <Card className="bg-amber-400 border-amber-500">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                      <Compass className="w-5 h-5" />
+                      {gameData.banner.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-slate-800 text-sm mb-3">
+                      {gameData.banner.subtitle}
+                    </p>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-slate-700">
                         Round {gameData.banner.currentRound}/
                         {gameData.banner.totalRounds}
                       </span>
-                      <span>
-                        {completedCount}/{totalTiles} tiles
+                      <span className="text-slate-700 font-medium">
+                        {progressPercent}% Complete
                       </span>
                     </div>
-                  </CardContent>
-                </Card>
-
-                {/* Player Card */}
-                <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-white text-lg flex items-center gap-2">
-                      <User className="w-5 h-5 text-amber-400" />
-                      Player
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-14 h-14 bg-gradient-to-br from-slate-700 to-slate-800 rounded-2xl flex items-center justify-center text-3xl shadow-inner">
-                        {gameData.player.avatar}
-                      </div>
-                      <div>
-                        <p className="text-white font-bold text-lg">
-                          {gameData.player.name}
-                        </p>
-                        <p className="text-amber-400 text-sm">
-                          Level {gameData.player.level}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="bg-slate-900/50 rounded-xl p-3 text-center">
-                        <Award className="w-5 h-5 mx-auto text-amber-400 mb-1" />
-                        <p className="text-white font-bold">
-                          {gameData.player.score}
-                        </p>
-                        <p className="text-slate-400 text-xs">Score</p>
-                      </div>
-                      <div className="bg-slate-900/50 rounded-xl p-3 text-center">
-                        <Zap className="w-5 h-5 mx-auto text-yellow-400 mb-1" />
-                        <p className="text-white font-bold">
-                          {gameData.player.streak}x
-                        </p>
-                        <p className="text-slate-400 text-xs">Streak</p>
-                      </div>
-                      <div className="bg-slate-900/50 rounded-xl p-3 text-center">
-                        <Clock className="w-5 h-5 mx-auto text-cyan-400 mb-1" />
-                        <p className="text-white font-bold">
-                          {gameData.player.timeRemaining}
-                        </p>
-                        <p className="text-slate-400 text-xs">Time</p>
-                      </div>
+                    <div className="h-2 bg-amber-600/30 rounded-full mt-2 overflow-hidden">
+                      <div
+                        className="h-full bg-slate-900 transition-all duration-500 rounded-full"
+                        style={{ width: `${progressPercent}%` }}
+                      />
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Help Card */}
-                <Card className="bg-slate-800/50 backdrop-blur-sm border-slate-700 flex-1">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-white text-lg flex items-center gap-2">
-                      <HelpCircle className="w-5 h-5 text-amber-400" />
-                      How to Play
+                {/* Information and Help */}
+                <Card className="bg-amber-400 border-amber-500 flex-1">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                      <HelpCircle className="w-5 h-5" />
+                      Information & Help
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-slate-300 text-sm mb-4">
+                    <p className="text-slate-800 text-sm mb-3">
                       {gameData.gameInfo.objective}
                     </p>
-                    <ul className="space-y-2">
-                      {gameData.gameInfo.tips.map((tip, index) => (
-                        <li
-                          key={index}
-                          className="text-slate-400 text-sm flex items-start gap-2"
-                        >
-                          <span className="text-amber-400 mt-0.5">•</span>
-                          {tip}
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="space-y-2">
+                      <p className="text-slate-900 font-medium text-sm">
+                        Tips:
+                      </p>
+                      <ul className="space-y-1">
+                        {gameData.gameInfo.tips.map((tip, index) => (
+                          <li
+                            key={index}
+                            className="text-slate-700 text-xs flex items-start gap-2"
+                          >
+                            <span className="text-slate-900">•</span>
+                            {tip}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                     <button
                       onClick={() => resetGame(boardConfig)}
-                      className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-slate-700 to-slate-600 hover:from-slate-600 hover:to-slate-500 text-white px-4 py-3 rounded-xl font-medium transition-all shadow-lg hover:shadow-xl"
+                      className="mt-4 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm transition-colors"
                     >
                       <RotateCcw className="w-4 h-4" />
                       Reset Game
                     </button>
+                  </CardContent>
+                </Card>
+
+                {/* Player Details */}
+                <Card className="bg-amber-400 border-amber-500">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
+                      <User className="w-5 h-5" />
+                      Player Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center text-2xl">
+                        {gameData.player.avatar}
+                      </div>
+                      <div>
+                        <p className="text-slate-900 font-bold">
+                          {gameData.player.name}
+                        </p>
+                        <p className="text-slate-700 text-sm">
+                          Level {gameData.player.level}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-amber-500/50 rounded-lg p-2 text-center">
+                        <Award className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                        <p className="text-slate-900 font-bold text-sm">
+                          {gameData.player.score}
+                        </p>
+                        <p className="text-slate-700 text-xs">Score</p>
+                      </div>
+                      <div className="bg-amber-500/50 rounded-lg p-2 text-center">
+                        <Zap className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                        <p className="text-slate-900 font-bold text-sm">
+                          {gameData.player.streak}x
+                        </p>
+                        <p className="text-slate-700 text-xs">Streak</p>
+                      </div>
+                      <div className="col-span-2 bg-amber-500/50 rounded-lg p-2 text-center">
+                        <Clock className="w-4 h-4 mx-auto text-slate-900 mb-1" />
+                        <p className="text-slate-900 font-bold text-sm">
+                          {gameData.player.timeRemaining}
+                        </p>
+                        <p className="text-slate-700 text-xs">Time Remaining</p>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               </>
