@@ -4,15 +4,20 @@ import {
   SignUpScreen,
   type PlayerSettings,
 } from "@/components/game/SignUpScreen";
+import { WelcomePage } from "@/components/game/WelcomePage";
 import "./App.css";
 
-type Screen = "signup" | "game";
+type Screen = "welcome" | "signup" | "game";
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState<Screen>("signup");
+  const [currentScreen, setCurrentScreen] = useState<Screen>("welcome");
   const [playerSettings, setPlayerSettings] = useState<PlayerSettings | null>(
     null,
   );
+
+  const handleStartNewGame = () => {
+    setCurrentScreen("signup");
+  };
 
   const handlePlay = (settings: PlayerSettings) => {
     setPlayerSettings(settings);
@@ -20,8 +25,12 @@ function App() {
   };
 
   const handleCancel = () => {
-    console.log("Player cancelled");
+    setCurrentScreen("welcome");
   };
+
+  if (currentScreen === "welcome") {
+    return <WelcomePage onStartNewGame={handleStartNewGame} />;
+  }
 
   if (currentScreen === "signup") {
     return <SignUpScreen onPlay={handlePlay} onCancel={handleCancel} />;
