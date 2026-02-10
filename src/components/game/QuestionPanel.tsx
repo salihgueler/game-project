@@ -21,7 +21,10 @@ export function QuestionPanel({
   const [copied, setCopied] = useState(false);
 
   const handleCopyToClipboard = async () => {
-    const textToCopy = question.codeSnippet || question.question;
+    let textToCopy = question.question;
+    if (question.codeSnippet) {
+      textToCopy += "\n\n" + question.codeSnippet;
+    }
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(textToCopy);

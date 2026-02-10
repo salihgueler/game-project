@@ -25,12 +25,22 @@ export function EditorPanel({
   const [copied, setCopied] = useState(false);
 
   const handleCopyToClipboard = async () => {
+    let textToCopy = question.question;
+    if (isCoding) {
+      const codingQ = question as CodingQuestion;
+      textToCopy += "\n\nExpected output: " + codingQ.expectedOutput;
+      textToCopy +=
+        "\n\nTest Cases:\n" +
+        codingQ.testCases
+          .map((tc) => `${tc.input} → ${tc.expectedOutput}`)
+          .join("\n");
+    }
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(code);
+        await navigator.clipboard.writeText(textToCopy);
       } else {
         const textArea = document.createElement("textarea");
-        textArea.value = code;
+        textArea.value = textToCopy;
         textArea.style.position = "fixed";
         textArea.style.left = "-9999px";
         textArea.style.top = "-9999px";
