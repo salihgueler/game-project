@@ -128,6 +128,255 @@
   text-orientation: mixed;
 }
 
+/* ===== MEDIEVAL THEME STYLES ===== */
+
+/* Dark wood background with grain texture */
+.medieval-bg {
+  background-color: #1a1208;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(139, 90, 43, 0.03) 0px,
+      transparent 1px,
+      transparent 20px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(139, 90, 43, 0.02) 0px,
+      transparent 1px,
+      transparent 30px
+    ),
+    radial-gradient(ellipse at 20% 50%, rgba(101, 67, 33, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 50%, rgba(101, 67, 33, 0.1) 0%, transparent 50%),
+    linear-gradient(180deg, #1a1208 0%, #2a1f0e 50%, #1a1208 100%);
+}
+
+/* Rope/chain border frame */
+.medieval-frame {
+  position: relative;
+  border: 4px solid #5c3d1e;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.5),
+    0 0 15px rgba(0, 0, 0, 0.8),
+    inset 0 0 60px rgba(92, 61, 30, 0.1);
+}
+
+.medieval-frame::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 3px solid #3d2810;
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.medieval-frame::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(139, 90, 43, 0.3);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Corner decorations for the frame */
+.medieval-corner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  z-index: 5;
+}
+
+.medieval-corner::before,
+.medieval-corner::after {
+  content: '';
+  position: absolute;
+  background: #5c3d1e;
+  border-radius: 2px;
+}
+
+.medieval-corner--tl { top: -4px; left: -4px; }
+.medieval-corner--tl::before { width: 24px; height: 4px; top: 0; left: 0; }
+.medieval-corner--tl::after { width: 4px; height: 24px; top: 0; left: 0; }
+
+.medieval-corner--tr { top: -4px; right: -4px; }
+.medieval-corner--tr::before { width: 24px; height: 4px; top: 0; right: 0; }
+.medieval-corner--tr::after { width: 4px; height: 24px; top: 0; right: 0; }
+
+.medieval-corner--bl { bottom: -4px; left: -4px; }
+.medieval-corner--bl::before { width: 24px; height: 4px; bottom: 0; left: 0; }
+.medieval-corner--bl::after { width: 4px; height: 24px; bottom: 0; left: 0; }
+
+.medieval-corner--br { bottom: -4px; right: -4px; }
+.medieval-corner--br::before { width: 24px; height: 4px; bottom: 0; right: 0; }
+.medieval-corner--br::after { width: 4px; height: 24px; bottom: 0; right: 0; }
+
+/* Cobweb decoration */
+.cobweb {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cobweb--tl {
+  top: 0;
+  left: 0;
+  background: radial-gradient(ellipse at 0% 0%, rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+}
+
+.cobweb--tr {
+  top: 0;
+  right: 0;
+  background: radial-gradient(ellipse at 100% 0%, rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+}
+
+.cobweb--bl {
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(ellipse at 0% 100%, rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+}
+
+.cobweb--br {
+  bottom: 0;
+  right: 0;
+  background: radial-gradient(ellipse at 100% 100%, rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+}
+
+/* Parchment scroll */
+.parchment-scroll {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(210, 180, 140, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(210, 180, 140, 0.2) 0%, transparent 50%),
+    linear-gradient(180deg, #e8d5b0 0%, #dcc8a0 30%, #d4bc94 70%, #e0cca6 100%);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 30px rgba(139, 90, 43, 0.2),
+    0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Scroll roll effect at top and bottom */
+.parchment-scroll::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 10%;
+  right: 10%;
+  height: 20px;
+  background: linear-gradient(180deg, #c4a87a 0%, #d4bc94 40%, rgba(212, 188, 148, 0) 100%);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -2px 8px rgba(139, 90, 43, 0.3);
+  z-index: 1;
+}
+
+.parchment-scroll::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 10%;
+  right: 10%;
+  height: 20px;
+  background: linear-gradient(0deg, #c4a87a 0%, #d4bc94 40%, rgba(212, 188, 148, 0) 100%);
+  border-radius: 0 0 50% 50%;
+  box-shadow: 0 2px 8px rgba(139, 90, 43, 0.3);
+  z-index: 1;
+}
+
+/* Parchment stain spots */
+.parchment-stain {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(180, 140, 80, 0.25);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* Treasure map board background */
+.treasure-map-bg {
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(180, 160, 120, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(160, 140, 100, 0.1) 0%, transparent 50%),
+    linear-gradient(135deg, #d4c4a0 0%, #c8b890 25%, #bfad82 50%, #c8b890 75%, #d4c4a0 100%);
+  position: relative;
+}
+
+/* Compass rose decoration */
+.compass-rose {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  width: 60px;
+  height: 60px;
+  opacity: 0.2;
+  z-index: 1;
+}
+
+/* Golden panel styling */
+.golden-panel {
+  background-color: #f5b800;
+  border: 3px solid #1a1208;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Medieval button */
+.medieval-btn {
+  background-color: #f5b800;
+  border: 2px solid #1a1208;
+  color: #1a1208;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.15s ease;
+}
+
+.medieval-btn:hover {
+  background-color: #ffc520;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.medieval-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.medieval-btn--dark {
+  background-color: #1a1208;
+  color: #f5b800;
+  border-color: #5c3d1e;
+}
+
+.medieval-btn--dark:hover {
+  background-color: #2a1f0e;
+}
+
+/* Ghost floating animation */
+@keyframes ghost-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translateY(-8px) rotate(2deg); opacity: 0.8; }
+  50% { transform: translateY(-4px) rotate(-1deg); opacity: 0.7; }
+  75% { transform: translateY(-10px) rotate(1deg); opacity: 0.5; }
+}
+
+.ghost-float {
+  animation: ghost-float 4s ease-in-out infinite;
+}
+
+/* Glow effect for mystical elements */
+@keyframes mystic-glow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(147, 112, 219, 0.4)); }
+  50% { filter: drop-shadow(0 0 12px rgba(147, 112, 219, 0.8)); }
+}
+
+.mystic-glow {
+  animation: mystic-glow 3s ease-in-out infinite;
+}
+
 /* Smooth animations */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
@@ -148,10 +397,10 @@
 }
 
 .overflow-y-auto::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(139, 90, 43, 0.3);
   border-radius: 3px;
 }
 
 .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(139, 90, 43, 0.5);
 }
