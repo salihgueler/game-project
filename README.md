@@ -48,7 +48,6 @@ npm run preview
 
 ## Features
 
-- Medieval/pirate adventure themed UI with parchment scrolls, treasure maps, and atmospheric effects
 - Hexagonal tile-based game board with multiple difficulty levels
 - Multiple question types: multiple choice, coding challenges, and general knowledge
 - Scoring system with streak-based bonus multipliers (2x at 3+ streak)
