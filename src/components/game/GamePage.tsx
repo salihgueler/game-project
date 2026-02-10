@@ -27,6 +27,8 @@ import {
   Compass,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LeaderboardPanel } from "./LeaderboardPanel";
+import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
 
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
@@ -42,34 +44,6 @@ export function GamePage({
   playerSettings,
   boardConfig = defaultBoardConfig,
 }: GamePageProps) {
-  // Use player settings or defaults
-  const gameData = {
-    banner: {
-      title: "Treasure Hunt Quest",
-      subtitle: "Navigate the mystical islands to find the hidden treasure",
-      currentRound: 3,
-      totalRounds: 10,
-    },
-    player: {
-      name: playerSettings?.username || "Player",
-      avatar: playerSettings?.avatar || "🏴‍☠️",
-      level: 1,
-      score: 0,
-      streak: 0,
-      timeRemaining: "15:00",
-    },
-    gameInfo: {
-      objective:
-        "Complete tiles from START to FINISH by answering questions correctly.",
-      tips: [
-        "Easy tiles (orange) give 10 points",
-        "Medium tiles (pink) give 25 points",
-        "Hard tiles (blue) give 50 points",
-        "Build streaks for bonus multipliers!",
-      ],
-    },
-  };
-
   const [initialTiles] = useState(() => generateBoard(boardConfig));
   const {
     tiles,
@@ -88,6 +62,52 @@ export function GamePage({
     explanation: string;
     correctAnswer: string;
   } | null>(null);
+
+  // Scoring state
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
+
+  // Use player settings or defaults
+  const gameData = {
+    banner: {
+      title: "Treasure Hunt Quest",
+      subtitle: "Navigate the mystical islands to find the hidden treasure",
+      currentRound: 3,
+      totalRounds: 10,
+    },
+    player: {
+      name: playerSettings?.username || "Player",
+      avatar: playerSettings?.avatar || "🏴‍☠️",
+      level: 1,
+      score: score,
+      streak: streak,
+      timeRemaining: "15:00",
+    },
+    gameInfo: {
+      objective:
+        "Complete tiles from START to FINISH by answering questions correctly.",
+      tips: [
+        "Easy tiles (orange) give 10 points",
+        "Medium tiles (pink) give 25 points",
+        "Hard tiles (blue) give 50 points",
+        "Build streaks for bonus multipliers!",
+      ],
+    },
+  };
+
+  const awardPoints = (difficulty: "easy" | "medium" | "hard") => {
+    const base = POINTS_BY_DIFFICULTY[difficulty];
+    const newStreak = streak + 1;
+    const multiplier = newStreak >= 3 ? 2 : 1;
+    const points = base * multiplier;
+    setScore((prev) => prev + points);
+    setStreak(newStreak);
+  };
+
+  const breakStreak = () => {
+    setStreak(0);
+  };
 
   // Responsive scaling
   const boardContainerRef = useRef<HTMLDivElement>(null);
@@ -116,6 +136,21 @@ export function GamePage({
   const totalTiles = tiles.length;
   const progressPercent = Math.round((completedCount / totalTiles) * 100);
 
+  // Submit score to leaderboard when game completes
+  useEffect(() => {
+    if (gameComplete && score > 0) {
+      addScore({
+        username: gameData.player.name,
+        avatar: gameData.player.avatar,
+        score,
+        tilesCompleted: completedCount,
+        date: new Date().toISOString(),
+      });
+      setLeaderboardRefreshKey((k) => k + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameComplete]);
+
   const handleTileClick = (tile: TileState) => {
     if (tile.status === "locked") return;
     selectTile(tile);
@@ -135,11 +170,13 @@ export function GamePage({
     const isCorrect = selectedOptionId === currentQuestion.correctOptionId;
 
     if (isCorrect) {
+      awardPoints(selectedTile.difficulty);
       completeTile(selectedTile.id);
       setShowQuestion(false);
       setSelectedTile(null);
       setCurrentQuestion(null);
     } else {
+      breakStreak();
       const correctOption = currentQuestion.options.find(
         (opt) => opt.id === currentQuestion.correctOptionId,
       );
@@ -176,11 +213,13 @@ export function GamePage({
     }
 
     if (isCorrect) {
+      awardPoints(selectedTile.difficulty);
       completeTile(selectedTile.id);
       setShowQuestion(false);
       setSelectedTile(null);
       setCurrentQuestion(null);
     } else {
+      breakStreak();
       setFailData({
         explanation: currentQuestion.explanation,
         correctAnswer: correctAnswer,
@@ -201,6 +240,12 @@ export function GamePage({
     setFailData(null);
     setSelectedTile(null);
     setCurrentQuestion(null);
+  };
+
+  const handleResetGame = () => {
+    resetGame(boardConfig);
+    setScore(0);
+    setStreak(0);
   };
 
   // Check if current question needs editor (coding or general knowledge)
@@ -401,7 +446,7 @@ export function GamePage({
                         </ul>
                       </div>
                       <button
-                        onClick={() => resetGame(boardConfig)}
+                        onClick={handleResetGame}
                         className="mt-4 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm transition-colors"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -458,6 +503,11 @@ export function GamePage({
                       </div>
                     </CardContent>
                   </Card>
+
+                  <LeaderboardPanel
+                    currentUsername={gameData.player.name}
+                    refreshKey={leaderboardRefreshKey}
+                  />
                 </>
               )}
             </div>
@@ -487,13 +537,14 @@ export function GamePage({
                 You've conquered the quest and claimed the treasure!
               </p>
               <div className="bg-white/20 rounded-xl p-4 mb-6">
-                <p className="text-white/80 text-sm">Tiles completed</p>
-                <p className="text-white text-3xl font-bold">
-                  {completedCount} / {totalTiles}
+                <p className="text-white/80 text-sm">Final Score</p>
+                <p className="text-white text-3xl font-bold">{score}</p>
+                <p className="text-white/70 text-sm mt-1">
+                  {completedCount} / {totalTiles} tiles completed
                 </p>
               </div>
               <button
-                onClick={() => resetGame(boardConfig)}
+                onClick={handleResetGame}
                 className="bg-white text-orange-600 hover:bg-orange-50 px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:scale-105"
               >
                 Play Again

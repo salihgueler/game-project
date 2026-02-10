@@ -46,15 +46,24 @@ npm run build
 npm run preview
 ```
 
+## Features
+
+- Hexagonal tile-based game board with multiple difficulty levels
+- Multiple question types: multiple choice, coding challenges, and general knowledge
+- Scoring system with streak-based bonus multipliers (2x at 3+ streak)
+- Persistent leaderboard using localStorage, pre-populated with mock players
+- Player profile setup with avatar selection and difficulty preferences
+
 ## Project Structure
 
 ```
 game-project/
 ├── src/
 │   ├── components/
+│   │   ├── game/        # Game components, logic, and leaderboard
 │   │   └── ui/          # shadcn/ui components
 │   ├── lib/             # Utility functions
-│   ├── App.tsx          # Main game component
+│   ├── App.tsx          # Main app with screen routing
 │   ├── main.tsx         # Entry point
 │   └── index.css        # Global styles with Tailwind
 ├── public/              # Static assets
