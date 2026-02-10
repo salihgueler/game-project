@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Copy, Lightbulb, SkipForward, Play } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "./CodeEditor";
 import type { CodingQuestion, GeneralKnowledgeQuestion } from "./types";
 
@@ -64,16 +63,14 @@ export function EditorPanel({
   };
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
+    <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
       {/* Left: Editor */}
       <div className="flex-1 basis-1/2 flex flex-col min-h-0">
-        <Card className="bg-amber-400 border-amber-500 flex-1 flex flex-col">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-slate-900 text-lg md:text-xl">
-              {isCoding ? "Code Editor" : "Your Answer"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex-1 flex flex-col min-h-0">
+        <div className="golden-panel rounded-lg p-4 flex-1 flex flex-col">
+          <h3 className="text-stone-900 text-lg font-bold mb-3">
+            {isCoding ? "Code Editor" : "Your Answer"}
+          </h3>
+          <div className="flex-1 flex flex-col min-h-0">
             {isCoding ? (
               <CodeEditor
                 value={code}
@@ -89,120 +86,129 @@ export function EditorPanel({
                   (question as GeneralKnowledgeQuestion).placeholder ||
                   "Type your answer here..."
                 }
-                className="flex-1 w-full p-4 rounded-xl border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg md:text-xl leading-relaxed resize-none focus:outline-none focus:border-slate-900"
+                className="flex-1 w-full p-4 rounded-md text-stone-900 text-base leading-relaxed resize-none focus:outline-none"
+                style={{
+                  backgroundColor: "rgba(26,18,8,0.08)",
+                  border: "2px solid rgba(26,18,8,0.2)",
+                }}
                 spellCheck={true}
               />
             )}
             {isCoding && (
-              <div className="mt-3 text-sm md:text-base text-slate-700">
+              <div className="mt-2 text-sm text-stone-700">
                 Language:{" "}
                 <span className="font-medium">
                   {(question as CodingQuestion).language}
                 </span>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Right: Question Panel */}
-      <div className="flex-1 basis-1/2 flex flex-col gap-4">
-        {/* Question Card */}
-        <Card className="bg-amber-400 border-amber-500">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-slate-900 text-lg md:text-xl">
-              {tileTitle}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-slate-800 text-base md:text-lg leading-relaxed">
-              {question.question}
-            </p>
-            {isCoding && (
-              <>
-                <div className="mt-4 p-4 bg-slate-900 rounded-xl">
-                  <p className="text-slate-400 text-sm md:text-base mb-2">
-                    Expected behavior:
-                  </p>
-                  <p className="text-green-400 text-base md:text-lg font-mono">
-                    {(question as CodingQuestion).expectedOutput}
-                  </p>
+      <div className="flex-1 basis-1/2 flex flex-col gap-3">
+        {/* Question */}
+        <div className="golden-panel rounded-lg p-4">
+          <h3 className="text-stone-900 text-lg font-bold mb-2">{tileTitle}</h3>
+          <p className="text-stone-800 text-sm leading-relaxed">
+            {question.question}
+          </p>
+          {isCoding && (
+            <>
+              <div
+                className="mt-3 p-3 rounded-md"
+                style={{ backgroundColor: "#1a1208" }}
+              >
+                <p className="text-stone-500 text-xs mb-1">
+                  Expected behavior:
+                </p>
+                <p className="text-green-400 text-sm font-mono">
+                  {(question as CodingQuestion).expectedOutput}
+                </p>
+              </div>
+              <div className="mt-3">
+                <p className="text-stone-700 text-xs font-medium mb-2">
+                  Test Cases:
+                </p>
+                <div className="space-y-1.5">
+                  {(question as CodingQuestion).testCases.map((tc, idx) => (
+                    <div
+                      key={idx}
+                      className="text-xs p-2 rounded-md font-mono"
+                      style={{ backgroundColor: "rgba(26,18,8,0.08)" }}
+                    >
+                      <span className="text-stone-600">{tc.input}</span>
+                      <span className="text-stone-500"> → </span>
+                      <span className="text-stone-900 font-medium">
+                        {tc.expectedOutput}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <div className="mt-4">
-                  <p className="text-slate-700 text-sm md:text-base font-medium mb-2">
-                    Test Cases:
-                  </p>
-                  <div className="space-y-2">
-                    {(question as CodingQuestion).testCases.map((tc, idx) => (
-                      <div
-                        key={idx}
-                        className="text-sm md:text-base bg-amber-200 p-3 rounded-lg font-mono"
-                      >
-                        <span className="text-slate-600">{tc.input}</span>
-                        <span className="text-slate-500"> → </span>
-                        <span className="text-slate-900 font-medium">
-                          {tc.expectedOutput}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Action Buttons */}
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={handleCopyToClipboard}
-            className="flex items-center gap-2 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors"
+            className="medieval-btn flex items-center gap-1.5 px-3 py-2 rounded-md text-sm"
           >
-            <Copy className="w-4 h-4 md:w-5 md:h-5" />
+            <Copy className="w-4 h-4" />
             {copied ? "Copied!" : "Copy to clipboard"}
           </button>
           <button
             onClick={() => setShowHint(!showHint)}
-            className={`flex items-center gap-2 border-2 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-bold border-2 transition-colors ${
               showHint
-                ? "bg-blue-400 border-blue-500 text-slate-900"
-                : "bg-amber-400 border-amber-500 hover:bg-amber-300 text-slate-800"
+                ? "bg-blue-400 border-blue-600 text-stone-900"
+                : "medieval-btn"
             }`}
           >
-            <Lightbulb className="w-4 h-4 md:w-5 md:h-5" />
+            <Lightbulb className="w-4 h-4" />
             Hint
           </button>
           <button
             onClick={onPass}
-            className="flex items-center gap-2 bg-amber-400 border-2 border-amber-500 hover:bg-amber-300 text-slate-800 px-4 py-2.5 rounded-lg text-sm md:text-base font-medium transition-colors ml-auto"
+            className="medieval-btn flex items-center gap-1.5 px-3 py-2 rounded-md text-sm ml-auto"
           >
-            <SkipForward className="w-4 h-4 md:w-5 md:h-5" />
+            <SkipForward className="w-4 h-4" />
             Pass
           </button>
         </div>
 
-        {/* Hint Display */}
+        {/* Hint */}
         {showHint && (
-          <Card className="bg-blue-100 border-blue-400">
-            <CardContent className="py-4">
-              <p className="text-blue-800 text-base md:text-lg">
-                <span className="font-bold">💡 Hint:</span> {question.hint}
-              </p>
-            </CardContent>
-          </Card>
+          <div className="rounded-md p-3 border-2 border-blue-400 bg-blue-50">
+            <p className="text-blue-800 text-sm">
+              <span className="font-bold">💡 Hint:</span> {question.hint}
+            </p>
+          </div>
         )}
 
-        {/* Submit Button */}
+        {/* Submit */}
         <button
           onClick={handleSubmit}
           disabled={!code.trim()}
-          className={`w-full py-4 rounded-xl font-bold text-lg md:text-xl border-2 transition-all flex items-center justify-center gap-2 ${
+          className={`w-full py-3 rounded-md font-bold text-base border-2 flex items-center justify-center gap-2 transition-all ${
             code.trim()
-              ? "bg-slate-900 border-slate-700 text-white hover:bg-slate-800"
-              : "bg-amber-300 border-amber-500 text-slate-500 cursor-not-allowed"
+              ? "medieval-btn medieval-btn--dark"
+              : "opacity-50 cursor-not-allowed"
           }`}
+          style={
+            !code.trim()
+              ? {
+                  backgroundColor: "rgba(26,18,8,0.15)",
+                  borderColor: "rgba(26,18,8,0.2)",
+                  color: "#8b7355",
+                }
+              : undefined
+          }
         >
-          <Play className="w-5 h-5 md:w-6 md:h-6" />
+          <Play className="w-5 h-5" />
           Submit
         </button>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Play, X, HelpCircle, Compass } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MedievalFrame } from "./MedievalFrame";
 
 export interface PlayerSettings {
   username: string;
@@ -36,8 +36,7 @@ const DIFFICULTIES = [
   { value: "hard", label: "Hard", description: "Fast pace, complex questions" },
 ] as const;
 
-// Simple profanity filter
-const BLOCKED_WORDS = ["badword1", "badword2"]; // Add actual words as needed
+const BLOCKED_WORDS = ["badword1", "badword2"];
 
 function containsProfanity(text: string): boolean {
   const lower = text.toLowerCase();
@@ -79,45 +78,21 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const isValid = username.trim().length > 0 && !error;
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
-      {/* Animated background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-      </div>
-
-      {/* Main content */}
-      <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
-        {/* Header */}
-        <header className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
-            <Compass className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white">
-              Treasure Hunt Quest
-            </h1>
-            <p className="text-slate-400 text-sm">Create your player profile</p>
-          </div>
-        </header>
-
+    <MedievalFrame>
+      <div className="flex flex-col h-full min-h-[calc(100vh-80px)]">
         {/* Main layout */}
-        <div className="flex-1 flex flex-col lg:flex-row gap-6">
+        <div className="flex-1 flex flex-col lg:flex-row gap-4 md:gap-6">
           {/* Left: Sign Up Form */}
           <div className="flex-1 basis-1/2">
-            <Card className="bg-amber-400 border-amber-500 h-full">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-xl md:text-2xl">
-                  NEW GAME
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="golden-panel rounded-lg p-5 h-full">
+              <h2 className="text-stone-900 text-xl md:text-2xl font-bold mb-5">
+                NEW GAME
+              </h2>
+
+              <div className="space-y-5">
                 {/* Username */}
                 <div>
-                  <label className="block text-slate-900 font-medium mb-2">
+                  <label className="block text-stone-900 font-medium mb-2 text-sm">
                     Enter your name:
                   </label>
                   <input
@@ -126,7 +101,11 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                     onChange={(e) => handleUsernameChange(e.target.value)}
                     placeholder="Your username"
                     maxLength={20}
-                    className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900"
+                    className="w-full px-4 py-3 rounded-md text-stone-900 text-base placeholder:text-stone-500 focus:outline-none"
+                    style={{
+                      backgroundColor: "rgba(26,18,8,0.08)",
+                      border: "2px solid rgba(26,18,8,0.2)",
+                    }}
                   />
                   {error && (
                     <p className="text-red-700 text-sm mt-1">{error}</p>
@@ -135,7 +114,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
 
                 {/* Programming Language */}
                 <div>
-                  <label className="block text-slate-900 font-medium mb-2">
+                  <label className="block text-stone-900 font-medium mb-2 text-sm">
                     Preferred programming language:
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -143,11 +122,22 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       <button
                         key={lang.value}
                         onClick={() => setLanguage(lang.value)}
-                        className={`px-4 py-2 rounded-lg border-2 font-medium transition-all ${
+                        className={`px-4 py-2 rounded-md font-medium transition-all text-sm border-2 ${
                           language === lang.value
-                            ? "bg-slate-900 border-slate-700 text-white"
-                            : "bg-amber-200 border-amber-500 text-slate-800 hover:bg-amber-100"
+                            ? "text-amber-100"
+                            : "text-stone-800 hover:opacity-80"
                         }`}
+                        style={
+                          language === lang.value
+                            ? {
+                                backgroundColor: "#1a1208",
+                                borderColor: "#5c3d1e",
+                              }
+                            : {
+                                backgroundColor: "rgba(26,18,8,0.08)",
+                                borderColor: "rgba(26,18,8,0.2)",
+                              }
+                        }
                       >
                         {lang.label}
                       </button>
@@ -157,7 +147,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
 
                 {/* Difficulty */}
                 <div>
-                  <label className="block text-slate-900 font-medium mb-2">
+                  <label className="block text-stone-900 font-medium mb-2 text-sm">
                     Difficulty:
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -165,11 +155,22 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       <button
                         key={diff.value}
                         onClick={() => setDifficulty(diff.value)}
-                        className={`px-4 py-2 rounded-lg border-2 font-medium transition-all ${
+                        className={`px-4 py-2 rounded-md font-medium transition-all text-sm border-2 ${
                           difficulty === diff.value
-                            ? "bg-slate-900 border-slate-700 text-white"
-                            : "bg-amber-200 border-amber-500 text-slate-800 hover:bg-amber-100"
+                            ? "text-amber-100"
+                            : "text-stone-800 hover:opacity-80"
                         }`}
+                        style={
+                          difficulty === diff.value
+                            ? {
+                                backgroundColor: "#1a1208",
+                                borderColor: "#5c3d1e",
+                              }
+                            : {
+                                backgroundColor: "rgba(26,18,8,0.08)",
+                                borderColor: "rgba(26,18,8,0.2)",
+                              }
+                        }
                       >
                         {diff.label}
                       </button>
@@ -179,7 +180,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
 
                 {/* Avatar Selection */}
                 <div>
-                  <label className="block text-slate-900 font-medium mb-2">
+                  <label className="block text-stone-900 font-medium mb-2 text-sm">
                     Choose your avatar:
                   </label>
                   <div className="flex flex-wrap gap-3">
@@ -187,11 +188,20 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       <button
                         key={av}
                         onClick={() => setAvatar(av)}
-                        className={`w-12 h-12 text-2xl rounded-lg border-2 flex items-center justify-center transition-all ${
-                          avatar === av
-                            ? "bg-slate-900 border-slate-700 scale-110"
-                            : "bg-amber-200 border-amber-500 hover:bg-amber-100"
+                        className={`w-11 h-11 text-xl rounded-md border-2 flex items-center justify-center transition-all ${
+                          avatar === av ? "scale-110" : "hover:opacity-80"
                         }`}
+                        style={
+                          avatar === av
+                            ? {
+                                backgroundColor: "#1a1208",
+                                borderColor: "#5c3d1e",
+                              }
+                            : {
+                                backgroundColor: "rgba(26,18,8,0.08)",
+                                borderColor: "rgba(26,18,8,0.2)",
+                              }
+                        }
                       >
                         {av}
                       </button>
@@ -199,90 +209,87 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                   </div>
                 </div>
 
-                {/* Info text */}
-                <p className="text-slate-700 text-sm">
+                <p className="text-stone-700 text-sm">
                   The game will begin when you click on PLAY button. This is a
                   timed quest – the quicker you complete it the more points you
                   will get. Good luck.
                 </p>
 
-                {/* Cancel button */}
                 <button
                   onClick={onCancel}
-                  className="flex items-center gap-2 text-slate-700 hover:text-slate-900 transition-colors"
+                  className="flex items-center gap-2 text-stone-600 hover:text-stone-900 transition-colors text-sm"
                 >
                   <X className="w-4 h-4" />
-                  Sorry I don't want to play
+                  Sorry I don&apos;t want to play
                 </button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Right: Info Panels */}
           <div className="flex-1 basis-1/2 flex flex-col gap-4">
             {/* Game Banner */}
-            <Card className="bg-amber-400 border-amber-500">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <Compass className="w-5 h-5" />
-                  Game Banner
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-800 text-sm">
-                  Welcome to Treasure Hunt Quest! Navigate through mystical
-                  islands by answering programming questions correctly.
-                </p>
-              </CardContent>
-            </Card>
+            <div className="golden-panel rounded-lg p-4">
+              <h3 className="text-stone-900 text-lg font-bold flex items-center gap-2 mb-2">
+                <Compass className="w-5 h-5" />
+                Game Banner
+              </h3>
+              <p className="text-stone-800 text-sm">
+                Welcome to Treasure Hunt Quest! Navigate through mystical
+                islands by answering programming questions correctly.
+              </p>
+            </div>
 
             {/* Information and Help */}
-            <Card className="bg-amber-400 border-amber-500 flex-1">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5" />
-                  Information and Help
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-800 text-sm mb-4">
-                  The game will begin when you click on PLAY button. This is a
-                  timed quest – the quicker you complete it the more points you
-                  will get. Good luck.
+            <div className="golden-panel rounded-lg p-4 flex-1">
+              <h3 className="text-stone-900 text-lg font-bold flex items-center gap-2 mb-2">
+                <HelpCircle className="w-5 h-5" />
+                Information and Help
+              </h3>
+              <p className="text-stone-800 text-sm mb-4">
+                The game will begin when you click on PLAY button. This is a
+                timed quest – the quicker you complete it the more points you
+                will get. Good luck.
+              </p>
+              <div className="space-y-3">
+                <p className="text-stone-900 font-medium text-sm">
+                  Difficulty Levels:
                 </p>
-                <div className="space-y-3">
-                  <p className="text-slate-900 font-medium text-sm">
-                    Difficulty Levels:
-                  </p>
-                  <ul className="space-y-2 text-sm">
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">Easy:</span>{" "}
-                      Relaxed pace, simpler questions, more hints available
-                    </li>
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">
-                        Normal:
-                      </span>{" "}
-                      Balanced challenge with moderate time limits
-                    </li>
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">Hard:</span>{" "}
-                      Fast pace, complex questions, fewer hints
-                    </li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
+                <ul className="space-y-2 text-sm">
+                  <li className="text-stone-700">
+                    <span className="font-medium text-stone-900">Easy:</span>{" "}
+                    Relaxed pace, simpler questions, more hints available
+                  </li>
+                  <li className="text-stone-700">
+                    <span className="font-medium text-stone-900">Normal:</span>{" "}
+                    Balanced challenge with moderate time limits
+                  </li>
+                  <li className="text-stone-700">
+                    <span className="font-medium text-stone-900">Hard:</span>{" "}
+                    Fast pace, complex questions, fewer hints
+                  </li>
+                </ul>
+              </div>
+            </div>
 
             {/* Play Button */}
             <button
               onClick={handlePlay}
               disabled={!isValid}
-              className={`w-full py-4 rounded-xl font-bold text-xl border-2 transition-all flex items-center justify-center gap-2 ${
+              className={`w-full py-4 rounded-lg font-bold text-xl flex items-center justify-center gap-2 border-2 transition-all ${
                 isValid
-                  ? "bg-slate-900 border-slate-700 text-white hover:bg-slate-800"
-                  : "bg-amber-300 border-amber-500 text-slate-500 cursor-not-allowed"
+                  ? "medieval-btn medieval-btn--dark"
+                  : "opacity-50 cursor-not-allowed"
               }`}
+              style={
+                !isValid
+                  ? {
+                      backgroundColor: "rgba(26,18,8,0.3)",
+                      borderColor: "rgba(26,18,8,0.2)",
+                      color: "#8b7355",
+                    }
+                  : undefined
+              }
             >
               <Play className="w-6 h-6" />
               PLAY
@@ -290,7 +297,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
           </div>
         </div>
       </div>
-    </div>
+    </MedievalFrame>
   );
 }
 
