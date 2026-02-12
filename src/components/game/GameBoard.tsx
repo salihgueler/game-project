@@ -226,23 +226,20 @@ export function useGameLogic(initialTiles: TileState[], columns: number = 7) {
   const completeTile = useCallback(
     (tileId: string) => {
       setTiles((prevTiles) => {
+        // Find the tile being completed to get its connections
+        const tileToComplete = prevTiles.find((t) => t.id === tileId);
+        const connectedIds = tileToComplete?.connections ?? [];
+
+        // Immutably update all tiles in a single pass
         const newTiles = prevTiles.map((tile) => {
           if (tile.id === tileId) {
             return { ...tile, status: "completed" as const };
           }
+          if (tile.status === "locked" && connectedIds.includes(tile.id)) {
+            return { ...tile, status: "available" as const };
+          }
           return tile;
         });
-
-        // Unlock connected tiles
-        const completedTile = newTiles.find((t) => t.id === tileId);
-        if (completedTile) {
-          completedTile.connections.forEach((connectedId) => {
-            const connectedTile = newTiles.find((t) => t.id === connectedId);
-            if (connectedTile && connectedTile.status === "locked") {
-              connectedTile.status = "available";
-            }
-          });
-        }
 
         // Check if game is complete (any tile in last column is completed)
         const lastColTiles = newTiles.filter((t) => t.col === columns - 1);
