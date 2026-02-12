@@ -330,7 +330,7 @@ export function GamePage({
             <div className="flex-1 basis-1/2 flex flex-col min-h-0">
               <div
                 ref={boardContainerRef}
-                className="flex-1 relative bg-slate-900/60 backdrop-blur-sm rounded-3xl border border-slate-700/50 shadow-2xl overflow-hidden"
+                className="flex-1 relative bg-slate-900/30 backdrop-blur-[2px] rounded-3xl border border-slate-700/50 shadow-2xl overflow-hidden"
               >
                 <div className="absolute top-0 left-0 w-24 h-24 border-t-4 border-l-4 border-amber-500/30 rounded-tl-3xl" />
                 <div className="absolute top-0 right-0 w-24 h-24 border-t-4 border-r-4 border-amber-500/30 rounded-tr-3xl" />
