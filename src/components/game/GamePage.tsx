@@ -337,14 +337,14 @@ export function GamePage({
                 <div className="absolute bottom-0 left-0 w-24 h-24 border-b-4 border-l-4 border-amber-500/30 rounded-bl-3xl" />
                 <div className="absolute bottom-0 right-0 w-24 h-24 border-b-4 border-r-4 border-amber-500/30 rounded-br-3xl" />
 
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20">
-                  <div className="bg-gradient-to-b from-emerald-400 to-green-600 text-white px-3 py-8 rounded-xl font-bold text-sm shadow-lg shadow-green-500/30 writing-vertical tracking-wider">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 m-2">
+                  <div className="bg-gradient-to-b from-emerald-400 to-green-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-green-500/30 writing-vertical tracking-wider">
                     START
                   </div>
                 </div>
 
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20">
-                  <div className="bg-gradient-to-b from-rose-400 to-red-600 text-white px-3 py-8 rounded-xl font-bold text-sm shadow-lg shadow-red-500/30 writing-vertical tracking-wider">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 m-2">
+                  <div className="bg-gradient-to-b from-rose-400 to-red-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-red-500/30 writing-vertical tracking-wider">
                     FINISH
                   </div>
                 </div>
