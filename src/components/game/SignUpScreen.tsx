@@ -79,15 +79,12 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const isValid = username.trim().length > 0 && !error;
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
-      {/* Animated background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-      </div>
+    <div
+      className="min-h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: "url('/pirate-map-bg.png')" }}
+    >
+      {/* Dark overlay for readability */}
+      <div className="fixed inset-0 bg-black/40 pointer-events-none" />
 
       {/* Main content */}
       <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
