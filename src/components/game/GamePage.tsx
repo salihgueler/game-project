@@ -29,6 +29,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
 import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
+import { ENABLE_SKIP_QUESTION } from "./featureFlags";
 
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
@@ -235,6 +236,15 @@ export function GamePage({
     setCurrentQuestion(null);
   };
 
+  const handleSkipQuestion = () => {
+    if (!selectedTile) return;
+    awardPoints(selectedTile.difficulty);
+    completeTile(selectedTile.id);
+    setShowQuestion(false);
+    setSelectedTile(null);
+    setCurrentQuestion(null);
+  };
+
   const handleCloseFailModal = () => {
     setShowFailModal(false);
     setFailData(null);
@@ -302,14 +312,24 @@ export function GamePage({
         {/* Main game area */}
         {showQuestion && currentQuestion && selectedTile && needsEditor ? (
           /* Editor view for coding/general knowledge questions */
-          <EditorPanel
-            question={
-              currentQuestion as CodingQuestion | GeneralKnowledgeQuestion
-            }
-            tileTitle={selectedTile.title}
-            onSubmit={handleSubmitEditorAnswer}
-            onPass={handlePass}
-          />
+          <div className="flex flex-col gap-2">
+            <EditorPanel
+              question={
+                currentQuestion as CodingQuestion | GeneralKnowledgeQuestion
+              }
+              tileTitle={selectedTile.title}
+              onSubmit={handleSubmitEditorAnswer}
+              onPass={handlePass}
+            />
+            {ENABLE_SKIP_QUESTION && (
+              <button
+                onClick={handleSkipQuestion}
+                className="self-end bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+              >
+                ⏭ Skip Question (Dev)
+              </button>
+            )}
+          </div>
         ) : (
           /* Normal board view */
           <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
@@ -381,12 +401,22 @@ export function GamePage({
               currentQuestion &&
               selectedTile &&
               currentQuestion.type === "multiple-choice" ? (
-                <QuestionPanel
-                  question={currentQuestion}
-                  tileTitle={selectedTile.title}
-                  onSubmit={handleSubmitMultipleChoice}
-                  onPass={handlePass}
-                />
+                <>
+                  <QuestionPanel
+                    question={currentQuestion}
+                    tileTitle={selectedTile.title}
+                    onSubmit={handleSubmitMultipleChoice}
+                    onPass={handlePass}
+                  />
+                  {ENABLE_SKIP_QUESTION && (
+                    <button
+                      onClick={handleSkipQuestion}
+                      className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    >
+                      ⏭ Skip Question (Dev)
+                    </button>
+                  )}
+                </>
               ) : (
                 <>
                   <Card className="bg-amber-400 border-amber-500">
