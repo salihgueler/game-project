@@ -74,8 +74,6 @@ export function GamePage({
     banner: {
       title: "Treasure Hunt Quest",
       subtitle: "Navigate the mystical islands to find the hidden treasure",
-      currentRound: 3,
-      totalRounds: 10,
     },
     player: {
       name: playerSettings?.username || "Player",
@@ -135,7 +133,6 @@ export function GamePage({
 
   const completedCount = tiles.filter((t) => t.status === "completed").length;
   const totalTiles = tiles.length;
-  const progressPercent = Math.round((completedCount / totalTiles) * 100);
 
   // Submit score to leaderboard when game completes
   useEffect(() => {
@@ -427,24 +424,9 @@ export function GamePage({
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-slate-800 text-sm mb-3">
+                      <p className="text-slate-800 text-sm">
                         {gameData.banner.subtitle}
                       </p>
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-slate-700">
-                          Round {gameData.banner.currentRound}/
-                          {gameData.banner.totalRounds}
-                        </span>
-                        <span className="text-slate-700 font-medium">
-                          {progressPercent}% Complete
-                        </span>
-                      </div>
-                      <div className="h-2 bg-amber-600/30 rounded-full mt-2 overflow-hidden">
-                        <div
-                          className="h-full bg-slate-900 transition-all duration-500 rounded-full"
-                          style={{ width: `${progressPercent}%` }}
-                        />
-                      </div>
                     </CardContent>
                   </Card>
 
