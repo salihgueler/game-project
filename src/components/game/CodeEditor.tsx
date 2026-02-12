@@ -8,66 +8,211 @@ interface CodeEditorProps {
   placeholder?: string;
 }
 
-// Simple syntax highlighting for JavaScript/TypeScript
+// Tokenizer-based syntax highlighting to avoid regex corruption
 function highlightCode(code: string, language: string): string {
   if (!code) return "";
 
-  let highlighted = code
-    // Escape HTML
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-  if (language === "javascript" || language === "typescript") {
-    // Keywords
-    highlighted = highlighted.replace(
-      /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|this|class|extends|import|export|from|default|async|await|try|catch|finally|throw|typeof|instanceof|in|of|true|false|null|undefined)\b/g,
-      '<span class="text-purple-400">$1</span>',
-    );
-    // Strings (double and single quotes)
-    highlighted = highlighted.replace(
-      /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g,
-      '<span class="text-green-400">$1</span>',
-    );
-    // Numbers
-    highlighted = highlighted.replace(
-      /\b(\d+\.?\d*)\b/g,
-      '<span class="text-amber-400">$1</span>',
-    );
-    // Comments
-    highlighted = highlighted.replace(
-      /(\/\/.*$)/gm,
-      '<span class="text-slate-500 italic">$1</span>',
-    );
-    // Function names
-    highlighted = highlighted.replace(
-      /\b([a-zA-Z_]\w*)\s*\(/g,
-      '<span class="text-cyan-400">$1</span>(',
-    );
-  } else if (language === "python") {
-    // Python keywords
-    highlighted = highlighted.replace(
-      /\b(def|return|if|elif|else|for|while|in|not|and|or|True|False|None|class|import|from|as|try|except|finally|raise|with|lambda|pass|break|continue|global|nonlocal)\b/g,
-      '<span class="text-purple-400">$1</span>',
-    );
-    // Strings
-    highlighted = highlighted.replace(
-      /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g,
-      '<span class="text-green-400">$1</span>',
-    );
-    // Numbers
-    highlighted = highlighted.replace(
-      /\b(\d+\.?\d*)\b/g,
-      '<span class="text-amber-400">$1</span>',
-    );
-    // Comments
-    highlighted = highlighted.replace(
-      /(#.*$)/gm,
-      '<span class="text-slate-500 italic">$1</span>',
-    );
+  // Tokenize approach: extract tokens first, then highlight
+  // This prevents regex replacements from corrupting each other
+  interface Token {
+    type: "comment" | "string" | "keyword" | "number" | "function" | "plain";
+    value: string;
   }
 
-  return highlighted;
+  const tokens: Token[] = [];
+  let remaining = code;
+
+  const jsKeywords = new Set([
+    "const",
+    "let",
+    "var",
+    "function",
+    "return",
+    "if",
+    "else",
+    "for",
+    "while",
+    "do",
+    "switch",
+    "case",
+    "break",
+    "continue",
+    "new",
+    "this",
+    "class",
+    "extends",
+    "import",
+    "export",
+    "from",
+    "default",
+    "async",
+    "await",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "typeof",
+    "instanceof",
+    "in",
+    "of",
+    "true",
+    "false",
+    "null",
+    "undefined",
+  ]);
+
+  const pyKeywords = new Set([
+    "def",
+    "return",
+    "if",
+    "elif",
+    "else",
+    "for",
+    "while",
+    "in",
+    "not",
+    "and",
+    "or",
+    "True",
+    "False",
+    "None",
+    "class",
+    "import",
+    "from",
+    "as",
+    "try",
+    "except",
+    "finally",
+    "raise",
+    "with",
+    "lambda",
+    "pass",
+    "break",
+    "continue",
+    "global",
+    "nonlocal",
+  ]);
+
+  const keywords = language === "python" ? pyKeywords : jsKeywords;
+
+  const isJS = language === "javascript" || language === "typescript";
+  const isPy = language === "python";
+
+  // Build a combined regex that matches tokens in priority order
+  let pattern: RegExp;
+  if (isJS) {
+    pattern = new RegExp(
+      [
+        "(//.*$)", // single-line comment
+        "(/\\*[\\s\\S]*?\\*/)", // multi-line comment
+        "(`(?:[^`\\\\]|\\\\.)*`)", // template literal
+        '("(?:[^"\\\\]|\\\\.)*")', // double-quoted string
+        "('(?:[^'\\\\]|\\\\.)*')", // single-quoted string
+        "(\\b\\d+\\.?\\d*\\b)", // number
+        "(\\b[a-zA-Z_]\\w*(?=\\s*\\())", // function call
+        "(\\b[a-zA-Z_]\\w*\\b)", // identifier/keyword
+      ].join("|"),
+      "gm",
+    );
+  } else if (isPy) {
+    pattern = new RegExp(
+      [
+        "(#.*$)", // comment
+        '("(?:[^"\\\\]|\\\\.)*")', // double-quoted string
+        "('(?:[^'\\\\]|\\\\.)*')", // single-quoted string
+        "(\\b\\d+\\.?\\d*\\b)", // number
+        "(\\b[a-zA-Z_]\\w*(?=\\s*\\())", // function call
+        "(\\b[a-zA-Z_]\\w*\\b)", // identifier/keyword
+      ].join("|"),
+      "gm",
+    );
+  } else {
+    // Fallback: no highlighting
+    return code
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(remaining)) !== null) {
+    // Add any plain text before this match
+    if (match.index > lastIndex) {
+      tokens.push({
+        type: "plain",
+        value: remaining.substring(lastIndex, match.index),
+      });
+    }
+
+    const matched = match[0];
+
+    if (isJS) {
+      // JS groups: (1)line comment, (2)block comment, (3)template, (4)dbl string, (5)sgl string, (6)number, (7)func, (8)ident
+      if (match[1] || match[2]) {
+        tokens.push({ type: "comment", value: matched });
+      } else if (match[3] || match[4] || match[5]) {
+        tokens.push({ type: "string", value: matched });
+      } else if (match[6]) {
+        tokens.push({ type: "number", value: matched });
+      } else if (match[7]) {
+        tokens.push({ type: "function", value: matched });
+      } else if (match[8]) {
+        tokens.push({
+          type: keywords.has(matched) ? "keyword" : "plain",
+          value: matched,
+        });
+      }
+    } else {
+      // Python groups: (1)comment, (2)dbl string, (3)sgl string, (4)number, (5)func, (6)ident
+      if (match[1]) {
+        tokens.push({ type: "comment", value: matched });
+      } else if (match[2] || match[3]) {
+        tokens.push({ type: "string", value: matched });
+      } else if (match[4]) {
+        tokens.push({ type: "number", value: matched });
+      } else if (match[5]) {
+        tokens.push({ type: "function", value: matched });
+      } else if (match[6]) {
+        tokens.push({
+          type: keywords.has(matched) ? "keyword" : "plain",
+          value: matched,
+        });
+      }
+    }
+
+    lastIndex = match.index + matched.length;
+  }
+
+  // Add remaining plain text
+  if (lastIndex < remaining.length) {
+    tokens.push({ type: "plain", value: remaining.substring(lastIndex) });
+  }
+
+  // Render tokens to HTML
+  const escapeHtml = (s: string): string =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  return tokens
+    .map((token) => {
+      const escaped = escapeHtml(token.value);
+      switch (token.type) {
+        case "comment":
+          return `<span class="text-slate-500 italic">${escaped}</span>`;
+        case "string":
+          return `<span class="text-green-400">${escaped}</span>`;
+        case "keyword":
+          return `<span class="text-purple-400">${escaped}</span>`;
+        case "number":
+          return `<span class="text-amber-400">${escaped}</span>`;
+        case "function":
+          return `<span class="text-cyan-400">${escaped}</span>`;
+        default:
+          return escaped;
+      }
+    })
+    .join("");
 }
 
 export function CodeEditor({
