@@ -1,7 +1,23 @@
-import { useState, type ReactNode } from "react";
+import { useState, useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type DifficultyLevel = "easy" | "medium" | "hard";
+
+const gradientColors: Record<DifficultyLevel, { start: string; end: string }> =
+  {
+    easy: { start: "#fbbf24", end: "#f97316" },
+    medium: { start: "#f472b6", end: "#c026d3" },
+    hard: { start: "#22d3ee", end: "#3b82f6" },
+  };
+
+const mutedGradientColors: Record<
+  DifficultyLevel,
+  { start: string; end: string }
+> = {
+  easy: { start: "#b8943e", end: "#a06830" },
+  medium: { start: "#9e6b82", end: "#7a3a7e" },
+  hard: { start: "#3a8a96", end: "#3d5a8a" },
+};
 
 interface HexagonTileProps {
   difficulty: DifficultyLevel;
@@ -29,6 +45,12 @@ export function HexagonTile({
   className,
 }: HexagonTileProps) {
   const [showTooltip, setShowTooltip] = useState(false);
+  const uniqueId = useId();
+  const colors = disabled
+    ? mutedGradientColors[difficulty]
+    : gradientColors[difficulty];
+  const gradientId = `hex-gradient-${uniqueId}`;
+  const filterId = `inner-shadow-${uniqueId}`;
 
   return (
     <div className={cn("relative inline-block", className)}>
@@ -58,48 +80,18 @@ export function HexagonTile({
           "relative w-[80px] h-[70px] transition-all duration-200",
           !disabled &&
             "cursor-pointer hover:scale-110 hover:-translate-y-1 active:scale-95",
-          disabled && "opacity-50 cursor-not-allowed",
+          disabled && "opacity-80 cursor-not-allowed",
         )}
       >
         {/* Flat-top Hexagon SVG */}
         <svg viewBox="0 0 80 70" className="w-full h-full drop-shadow-lg">
           <defs>
-            {/* Gradient for the hexagon fill */}
-            <linearGradient
-              id={`hex-gradient-${difficulty}`}
-              x1="0%"
-              y1="0%"
-              x2="0%"
-              y2="100%"
-            >
-              {difficulty === "easy" && (
-                <>
-                  <stop offset="0%" stopColor="#fbbf24" />
-                  <stop offset="100%" stopColor="#f97316" />
-                </>
-              )}
-              {difficulty === "medium" && (
-                <>
-                  <stop offset="0%" stopColor="#f472b6" />
-                  <stop offset="100%" stopColor="#c026d3" />
-                </>
-              )}
-              {difficulty === "hard" && (
-                <>
-                  <stop offset="0%" stopColor="#22d3ee" />
-                  <stop offset="100%" stopColor="#3b82f6" />
-                </>
-              )}
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor={colors.start} />
+              <stop offset="100%" stopColor={colors.end} />
             </linearGradient>
 
-            {/* Inner shadow filter */}
-            <filter
-              id={`inner-shadow-${difficulty}`}
-              x="-50%"
-              y="-50%"
-              width="200%"
-              height="200%"
-            >
+            <filter id={filterId} x="-50%" y="-50%" width="200%" height="200%">
               <feComponentTransfer in="SourceAlpha">
                 <feFuncA type="table" tableValues="1 0" />
               </feComponentTransfer>
@@ -118,8 +110,8 @@ export function HexagonTile({
           {/* Flat-top hexagon: flat edge at top and bottom */}
           <polygon
             points="20,0 60,0 80,35 60,70 20,70 0,35"
-            fill={`url(#hex-gradient-${difficulty})`}
-            filter={`url(#inner-shadow-${difficulty})`}
+            fill={`url(#${gradientId})`}
+            filter={`url(#${filterId})`}
             stroke="rgba(0,0,0,0.3)"
             strokeWidth="1.5"
           />
