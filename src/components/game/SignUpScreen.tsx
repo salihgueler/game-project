@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Play, X, HelpCircle, Compass } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { joinEvent, createPlayer } from "./api";
+import { mapDifficultyToBackend } from "./types";
 
 export interface PlayerSettings {
   username: string;
   language: "javascript" | "typescript" | "python";
   difficulty: "easy" | "medium" | "hard";
   avatar: string;
+  playerId: number;
+  eventId: number;
 }
 
 interface SignUpScreenProps {
@@ -46,12 +50,14 @@ function containsProfanity(text: string): boolean {
 
 export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const [username, setUsername] = useState("");
+  const [accessCode, setAccessCode] = useState("");
   const [language, setLanguage] =
     useState<PlayerSettings["language"]>("javascript");
   const [difficulty, setDifficulty] =
     useState<PlayerSettings["difficulty"]>("medium");
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleUsernameChange = (value: string) => {
     setUsername(value);
@@ -64,19 +70,55 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
     }
   };
 
-  const handlePlay = () => {
+  const handlePlay = async () => {
     if (!username.trim()) {
       setError("Please enter a username");
+      return;
+    }
+    if (!accessCode.trim()) {
+      setError("Please enter an event access code");
       return;
     }
     if (containsProfanity(username)) {
       setError("Please choose an appropriate username");
       return;
     }
-    onPlay({ username: username.trim(), language, difficulty, avatar });
+
+    setLoading(true);
+    setError("");
+
+    try {
+      // Join the event first
+      const eventData = await joinEvent(accessCode.trim());
+
+      // Create the player profile
+      const player = await createPlayer({
+        name: username.trim(),
+        avatar,
+        preferred_coding_language: language,
+        difficulty: mapDifficultyToBackend(difficulty),
+      });
+
+      onPlay({
+        username: username.trim(),
+        language,
+        difficulty,
+        avatar,
+        playerId: player.id,
+        eventId: eventData.event_id,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const isValid = username.trim().length > 0 && !error;
+  const isValid =
+    username.trim().length > 0 &&
+    accessCode.trim().length > 0 &&
+    !error &&
+    !loading;
 
   return (
     <div
@@ -125,10 +167,24 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                     maxLength={20}
                     className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900"
                   />
-                  {error && (
-                    <p className="text-red-700 text-sm mt-1">{error}</p>
-                  )}
                 </div>
+
+                {/* Access Code */}
+                <div>
+                  <label className="block text-slate-900 font-medium mb-2">
+                    Event access code:
+                  </label>
+                  <input
+                    type="text"
+                    value={accessCode}
+                    onChange={(e) => setAccessCode(e.target.value)}
+                    placeholder="Enter 8-character code"
+                    maxLength={8}
+                    className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900 font-mono tracking-wider"
+                  />
+                </div>
+
+                {error && <p className="text-red-700 text-sm mt-1">{error}</p>}
 
                 {/* Programming Language */}
                 <div>
@@ -282,7 +338,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
               }`}
             >
               <Play className="w-6 h-6" />
-              PLAY
+              {loading ? "Joining..." : "PLAY"}
             </button>
           </div>
         </div>

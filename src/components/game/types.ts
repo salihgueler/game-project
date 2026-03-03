@@ -8,7 +8,7 @@ export interface QuestionOption {
 
 export interface BaseQuestion {
   id: string;
-  backendId: number; // ID from the backend API
+  backendId?: number; // ID from the backend API, absent for local mock questions
   difficulty: "easy" | "medium" | "hard";
   question: string;
   hint: string;

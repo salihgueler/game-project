@@ -9,7 +9,14 @@ import {
 import { QuestionPanel } from "./QuestionPanel";
 import { EditorPanel } from "./EditorPanel";
 import { FailModal } from "./FailModal";
-import { getRandomQuestion } from "./mockQuestions";
+import {
+  startGame,
+  endGame,
+  getQuestion,
+  submitAnswer,
+  convertBackendQuestion,
+  type GameStartQuestion,
+} from "./api";
 import type {
   Question,
   CodingQuestion,
@@ -68,6 +75,30 @@ export function GamePage({
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
+
+  // Backend game state
+  const [gameId, setGameId] = useState<number | null>(null);
+  const [questionQueue, setQuestionQueue] = useState<GameStartQuestion[]>([]);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [loadingQuestion, setLoadingQuestion] = useState(false);
+  const [gameStartError, setGameStartError] = useState<string | null>(null);
+  const [gameStartTime] = useState(() => Date.now());
+
+  // Start the game via API on mount
+  useEffect(() => {
+    if (!playerSettings?.eventId || !playerSettings?.playerId) return;
+
+    startGame(playerSettings.eventId, playerSettings.playerId)
+      .then((result) => {
+        setGameId(result.game_id);
+        setQuestionQueue(result.questions);
+      })
+      .catch((err) => {
+        setGameStartError(
+          err instanceof Error ? err.message : "Failed to start game",
+        );
+      });
+  }, [playerSettings?.eventId, playerSettings?.playerId]);
 
   // Use player settings or defaults
   const gameData = {
@@ -134,7 +165,7 @@ export function GamePage({
   const completedCount = tiles.filter((t) => t.status === "completed").length;
   const totalTiles = tiles.length;
 
-  // Submit score to leaderboard when game completes
+  // Submit score to leaderboard and end game via API when game completes
   useEffect(() => {
     if (gameComplete && score > 0) {
       addScore({
@@ -145,85 +176,160 @@ export function GamePage({
         date: new Date().toISOString(),
       });
       setLeaderboardRefreshKey((k) => k + 1);
+
+      // End game via API
+      if (gameId && playerSettings?.playerId) {
+        const timeTaken = Math.floor((Date.now() - gameStartTime) / 1000);
+        endGame(gameId, playerSettings.playerId, score, timeTaken).catch(
+          (err) => console.error("Failed to end game:", err),
+        );
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameComplete]);
 
-  const handleTileClick = (tile: TileState) => {
-    if (tile.status === "locked") return;
+  const handleTileClick = async (tile: TileState) => {
+    if (tile.status === "locked" || loadingQuestion) return;
     selectTile(tile);
     setSelectedTile(tile);
-    const question = getRandomQuestion(tile.difficulty);
-    setCurrentQuestion(question);
-    setShowQuestion(true);
+
+    // Get the next question from the queue
+    const nextQ = questionQueue[questionIndex];
+    if (!nextQ) return;
+
+    setLoadingQuestion(true);
+    try {
+      const backendQ = await getQuestion(nextQ.question_id);
+      const frontendQ = convertBackendQuestion(backendQ);
+      setCurrentQuestion(frontendQ);
+      setShowQuestion(true);
+      setQuestionIndex((i) => i + 1);
+    } catch (err) {
+      console.error("Failed to fetch question:", err);
+      // Fall back to allowing retry
+      setSelectedTile(null);
+    } finally {
+      setLoadingQuestion(false);
+    }
   };
 
-  const handleSubmitMultipleChoice = (selectedOptionId: string) => {
+  const handleSubmitMultipleChoice = async (selectedOptionId: string) => {
     if (
       !currentQuestion ||
       !selectedTile ||
       currentQuestion.type !== "multiple-choice"
     )
       return;
-    const isCorrect = selectedOptionId === currentQuestion.correctOptionId;
 
-    if (isCorrect) {
-      awardPoints(selectedTile.difficulty);
-      completeTile(selectedTile.id);
-      setShowQuestion(false);
-      setSelectedTile(null);
-      setCurrentQuestion(null);
-    } else {
-      breakStreak();
-      const correctOption = currentQuestion.options.find(
-        (opt) => opt.id === currentQuestion.correctOptionId,
+    // Find the selected option text to send to the backend
+    const selectedOption = currentQuestion.options.find(
+      (opt) => opt.id === selectedOptionId,
+    );
+    if (!selectedOption) return;
+
+    try {
+      const result = await submitAnswer(
+        currentQuestion.backendId!,
+        selectedOption.text,
       );
-      setFailData({
-        explanation: currentQuestion.explanation,
-        correctAnswer: correctOption?.text || "",
-      });
-      setShowQuestion(false);
-      setShowFailModal(true);
+
+      if (result.correct) {
+        awardPoints(selectedTile.difficulty);
+        completeTile(selectedTile.id);
+        setShowQuestion(false);
+        setSelectedTile(null);
+        setCurrentQuestion(null);
+      } else {
+        breakStreak();
+        setFailData({
+          explanation: result.message || "Incorrect answer.",
+          correctAnswer: result.correct_answer ?? selectedOption.text,
+        });
+        setShowQuestion(false);
+        setShowFailModal(true);
+      }
+    } catch (err) {
+      console.error("Failed to submit answer:", err);
+      // Fallback to local evaluation
+      const isCorrect = selectedOptionId === currentQuestion.correctOptionId;
+      if (isCorrect) {
+        awardPoints(selectedTile.difficulty);
+        completeTile(selectedTile.id);
+        setShowQuestion(false);
+        setSelectedTile(null);
+        setCurrentQuestion(null);
+      } else {
+        breakStreak();
+        const correctOption = currentQuestion.options.find(
+          (opt) => opt.id === currentQuestion.correctOptionId,
+        );
+        setFailData({
+          explanation: currentQuestion.explanation,
+          correctAnswer: correctOption?.text || "",
+        });
+        setShowQuestion(false);
+        setShowFailModal(true);
+      }
     }
   };
 
-  const handleSubmitEditorAnswer = (answer: string) => {
+  const handleSubmitEditorAnswer = async (answer: string) => {
     if (!currentQuestion || !selectedTile) return;
 
-    let isCorrect = false;
-    let correctAnswer = "";
+    try {
+      const result = await submitAnswer(currentQuestion.backendId!, answer);
 
-    if (currentQuestion.type === "coding") {
-      // For coding questions, we do a simple check (in real app, would run tests)
-      const codingQ = currentQuestion as CodingQuestion;
-      // Simple validation: check if the code contains a return statement or expected pattern
-      isCorrect =
-        answer.includes("return") &&
-        answer.trim().length > codingQ.starterCode.trim().length;
-      correctAnswer = "A working implementation";
-    } else if (currentQuestion.type === "general-knowledge") {
-      const gkQ = currentQuestion as GeneralKnowledgeQuestion;
-      const normalizedAnswer = answer.toLowerCase().trim();
-      isCorrect = gkQ.acceptableAnswers.some((acceptable) =>
-        normalizedAnswer.includes(acceptable.toLowerCase()),
-      );
-      correctAnswer = gkQ.acceptableAnswers[0];
-    }
+      if (result.correct) {
+        awardPoints(selectedTile.difficulty);
+        completeTile(selectedTile.id);
+        setShowQuestion(false);
+        setSelectedTile(null);
+        setCurrentQuestion(null);
+      } else {
+        breakStreak();
+        setFailData({
+          explanation: result.message || "Incorrect answer.",
+          correctAnswer: result.correct_answer ?? "",
+        });
+        setShowQuestion(false);
+        setShowFailModal(true);
+      }
+    } catch (err) {
+      console.error("Failed to submit answer:", err);
+      // Fallback to local evaluation for general knowledge
+      let isCorrect = false;
+      let correctAnswer = "";
 
-    if (isCorrect) {
-      awardPoints(selectedTile.difficulty);
-      completeTile(selectedTile.id);
-      setShowQuestion(false);
-      setSelectedTile(null);
-      setCurrentQuestion(null);
-    } else {
-      breakStreak();
-      setFailData({
-        explanation: currentQuestion.explanation,
-        correctAnswer: correctAnswer,
-      });
-      setShowQuestion(false);
-      setShowFailModal(true);
+      if (currentQuestion.type === "coding") {
+        const codingQ = currentQuestion as CodingQuestion;
+        isCorrect =
+          answer.includes("return") &&
+          answer.trim().length > codingQ.starterCode.trim().length;
+        correctAnswer = "A working implementation";
+      } else if (currentQuestion.type === "general-knowledge") {
+        const gkQ = currentQuestion as GeneralKnowledgeQuestion;
+        const normalizedAnswer = answer.toLowerCase().trim();
+        isCorrect = gkQ.acceptableAnswers.some((acceptable) =>
+          normalizedAnswer.includes(acceptable.toLowerCase()),
+        );
+        correctAnswer = gkQ.acceptableAnswers[0];
+      }
+
+      if (isCorrect) {
+        awardPoints(selectedTile.difficulty);
+        completeTile(selectedTile.id);
+        setShowQuestion(false);
+        setSelectedTile(null);
+        setCurrentQuestion(null);
+      } else {
+        breakStreak();
+        setFailData({
+          explanation: currentQuestion.explanation,
+          correctAnswer,
+        });
+        setShowQuestion(false);
+        setShowFailModal(true);
+      }
     }
   };
 
@@ -260,6 +366,30 @@ export function GamePage({
     currentQuestion &&
     (currentQuestion.type === "coding" ||
       currentQuestion.type === "general-knowledge");
+
+  if (gameStartError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <div className="text-center">
+          <p className="text-red-400 text-lg mb-4">{gameStartError}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-amber-400 text-slate-900 px-6 py-3 rounded-lg font-bold"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!gameId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <p className="text-amber-400 text-lg">Starting game...</p>
+      </div>
+    );
+  }
 
   return (
     <div
