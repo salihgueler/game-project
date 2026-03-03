@@ -8,6 +8,7 @@ export interface QuestionOption {
 
 export interface BaseQuestion {
   id: string;
+  backendId: number; // ID from the backend API
   difficulty: "easy" | "medium" | "hard";
   question: string;
   hint: string;
@@ -47,4 +48,34 @@ export type Question =
 export interface AnswerResult {
   isCorrect: boolean;
   explanation: string;
+}
+
+// Convert backend difficulty to frontend difficulty
+export function mapDifficulty(
+  backendDifficulty: string,
+): "easy" | "medium" | "hard" {
+  switch (backendDifficulty) {
+    case "Easy":
+      return "easy";
+    case "Moderate":
+      return "medium";
+    case "Hard":
+      return "hard";
+    default:
+      return "medium";
+  }
+}
+
+// Convert frontend difficulty to backend difficulty
+export function mapDifficultyToBackend(frontendDifficulty: string): string {
+  switch (frontendDifficulty) {
+    case "easy":
+      return "Easy";
+    case "medium":
+      return "Moderate";
+    case "hard":
+      return "Hard";
+    default:
+      return "Moderate";
+  }
 }

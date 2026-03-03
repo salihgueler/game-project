@@ -1,0 +1,311 @@
+/**
+ * API client for the Quest backend (game-engine).
+ * Base URL defaults to localhost:5001 for local development.
+ */
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5001";
+
+let authToken: string | null = null;
+
+async function getToken(): Promise<string> {
+  if (authToken) return authToken;
+  const res = await fetch(`${API_BASE}/api/auth/token`, { method: "POST" });
+  if (!res.ok) throw new Error("Failed to obtain auth token");
+  const data: { token: string } = await res.json();
+  authToken = data.token;
+  return authToken;
+}
+
+function refreshTokenFromHeader(res: Response): void {
+  const refreshed = res.headers.get("X-Refreshed-Token");
+  if (refreshed) authToken = refreshed;
+}
+
+async function authFetch(
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const token = await getToken();
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  headers.set("Content-Type", "application/json");
+  const res = await fetch(url, { ...init, headers });
+  refreshTokenFromHeader(res);
+  return res;
+}
+
+// --- Game Flow APIs (no auth required) ---
+
+export interface JoinEventResponse {
+  event_id: number;
+  event_name: string;
+  theme: string;
+  custom_welcome_text: string | null;
+  question_bank_name: string | null;
+}
+
+export async function joinEvent(
+  accessCode: string,
+): Promise<JoinEventResponse> {
+  const res = await fetch(`${API_BASE}/api/game/join`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ access_code: accessCode }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to join event");
+  }
+  return res.json();
+}
+
+export interface PlayerResponse {
+  id: number;
+  name: string;
+  avatar: string;
+  preferred_coding_language: string;
+  difficulty: string;
+  created_at: string;
+}
+
+export async function createPlayer(data: {
+  name: string;
+  avatar: string;
+  preferred_coding_language: string;
+  difficulty: string;
+}): Promise<PlayerResponse> {
+  const res = await fetch(`${API_BASE}/api/game/players`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to create player");
+  }
+  return res.json();
+}
+
+export interface GameStartQuestion {
+  question_id: number;
+  question_order: number;
+}
+
+export interface StartGameResponse {
+  game_id: number;
+  event_id: number;
+  player_id: number;
+  question_count: number;
+  questions: GameStartQuestion[];
+}
+
+export async function startGame(
+  eventId: number,
+  playerId: number,
+): Promise<StartGameResponse> {
+  const res = await fetch(`${API_BASE}/api/game/start`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event_id: eventId, player_id: playerId }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to start game");
+  }
+  return res.json();
+}
+
+export interface EndGameResponse {
+  game_id: number;
+  player_id: number;
+  score: number;
+  time_taken_seconds: number;
+  completed_at: string;
+}
+
+export async function endGame(
+  gameId: number,
+  playerId: number,
+  score: number,
+  timeTakenSeconds: number,
+): Promise<EndGameResponse> {
+  const res = await fetch(`${API_BASE}/api/game/${gameId}/end`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      player_id: playerId,
+      score,
+      time_taken_seconds: timeTakenSeconds,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to end game");
+  }
+  return res.json();
+}
+
+// --- Question APIs (auth required) ---
+
+export interface BackendQuestion {
+  id: number;
+  question_number: number;
+  category: "Coding" | "General" | "MultipleChoice";
+  difficulty: "Easy" | "Moderate" | "Hard";
+  description: string;
+  correct_answer: string;
+  hint: string | null;
+  options?: string[];
+  code_programming_language?: string | null;
+  code_sample_input?: string | null;
+  code_sample_output?: string | null;
+  code_hidden_input?: string | null;
+  code_hidden_output?: string | null;
+  question_banks: { id: number; name: string }[];
+  times_passed: number;
+  times_hint_used: number;
+  times_incorrect: number;
+  times_correct: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function getQuestion(
+  questionId: number,
+): Promise<BackendQuestion> {
+  const res = await authFetch(`${API_BASE}/api/questions/${questionId}`);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to fetch question");
+  }
+  return res.json();
+}
+
+export interface AnswerResult {
+  correct: boolean;
+  grade: string;
+  message: string;
+  confidence?: number;
+  correct_answer?: string;
+  hint_passed?: boolean;
+  hidden_passed?: boolean;
+}
+
+export async function submitAnswer(
+  questionId: number,
+  answer: string,
+): Promise<AnswerResult> {
+  const res = await authFetch(
+    `${API_BASE}/api/questions/${questionId}/answer`,
+    {
+      method: "POST",
+      body: JSON.stringify({ answer }),
+    },
+  );
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to submit answer");
+  }
+  return res.json();
+}
+
+export interface HintResponse {
+  hint: string;
+  reduced_options?: string[];
+  sample_input?: string | null;
+  sample_output?: string | null;
+}
+
+export async function getHint(questionId: number): Promise<HintResponse> {
+  const res = await authFetch(`${API_BASE}/api/questions/${questionId}/hint`);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to get hint");
+  }
+  return res.json();
+}
+
+// --- Converters: Backend → Frontend types ---
+
+import type {
+  Question,
+  MultipleChoiceQuestion,
+  CodingQuestion,
+  GeneralKnowledgeQuestion,
+} from "./types";
+import { mapDifficulty } from "./types";
+
+export function convertBackendQuestion(bq: BackendQuestion): Question {
+  const difficulty = mapDifficulty(bq.difficulty);
+  const hint = bq.hint ?? "";
+
+  if (bq.category === "MultipleChoice") {
+    const options = (bq.options ?? []).map((text, i) => ({
+      id: String.fromCharCode(97 + i), // a, b, c, d...
+      text,
+    }));
+    // Find the correct option by matching text to correct_answer
+    const correctOption = options.find(
+      (o) =>
+        o.text.trim().toLowerCase() === bq.correct_answer.trim().toLowerCase(),
+    );
+    const mc: MultipleChoiceQuestion = {
+      id: `q-${bq.id}`,
+      backendId: bq.id,
+      type: "multiple-choice",
+      difficulty,
+      question: bq.description,
+      hint,
+      explanation: "",
+      options,
+      correctOptionId: correctOption?.id ?? options[0]?.id ?? "a",
+    };
+    return mc;
+  }
+
+  if (bq.category === "Coding") {
+    const lang = (bq.code_programming_language ?? "javascript").toLowerCase();
+    const validLang = (
+      ["javascript", "typescript", "python"].includes(lang)
+        ? lang
+        : "javascript"
+    ) as "javascript" | "typescript" | "python";
+
+    const coding: CodingQuestion = {
+      id: `q-${bq.id}`,
+      backendId: bq.id,
+      type: "coding",
+      difficulty,
+      question: bq.description,
+      hint,
+      explanation: "",
+      language: validLang,
+      starterCode: "",
+      expectedOutput: bq.code_sample_output ?? "",
+      testCases:
+        bq.code_sample_input && bq.code_sample_output
+          ? [
+              {
+                input: bq.code_sample_input,
+                expectedOutput: bq.code_sample_output,
+              },
+            ]
+          : [],
+    };
+    return coding;
+  }
+
+  // General knowledge
+  const gk: GeneralKnowledgeQuestion = {
+    id: `q-${bq.id}`,
+    backendId: bq.id,
+    type: "general-knowledge",
+    difficulty,
+    question: bq.description,
+    hint,
+    explanation: "",
+    acceptableAnswers: [bq.correct_answer],
+    placeholder: "Type your answer here...",
+  };
+  return gk;
+}
