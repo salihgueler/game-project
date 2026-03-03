@@ -53,6 +53,22 @@ npm run preview
 - Scoring system with streak-based bonus multipliers (2x at 3+ streak)
 - Persistent leaderboard using localStorage, pre-populated with mock players
 - Player profile setup with avatar selection and difficulty preferences
+- Backend integration with the Quest game-engine API for questions, answer evaluation, and game lifecycle
+
+## Backend Integration
+
+The frontend connects to the [Quest game-engine](../game-engine/) backend for:
+
+- Event joining via access codes
+- Player profile creation
+- Game session management (start/end)
+- Question fetching and answer evaluation (including LLM-based grading for general knowledge)
+
+By default, the API base URL is `http://127.0.0.1:5001`. Override it with the `VITE_API_BASE_URL` environment variable:
+
+```bash
+VITE_API_BASE_URL=http://your-backend:5001 npm run dev
+```
 
 ## Project Structure
 
