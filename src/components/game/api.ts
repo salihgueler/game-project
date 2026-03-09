@@ -181,6 +181,24 @@ export async function getQuestion(
   return res.json();
 }
 
+/**
+ * List questions with optional language filter.
+ * Used to identify which coding questions match the player's preferred language.
+ */
+export async function listQuestions(
+  language?: string,
+): Promise<BackendQuestion[]> {
+  const params = new URLSearchParams();
+  if (language) params.set("language", language);
+  const url = `${API_BASE}/api/questions${params.toString() ? `?${params}` : ""}`;
+  const res = await authFetch(url);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to list questions");
+  }
+  return res.json();
+}
+
 export interface AnswerResult {
   correct: boolean;
   grade: string;

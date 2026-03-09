@@ -15,6 +15,7 @@ import {
   getQuestion,
   submitAnswer,
   convertBackendQuestion,
+  listQuestions,
   type GameStartQuestion,
 } from "./api";
 import type {
@@ -146,17 +147,46 @@ export function GamePage({
     if (restored?.gameId) return; // Already restored from session
     if (!playerSettings?.eventId || !playerSettings?.playerId) return;
 
-    startGame(playerSettings.eventId, playerSettings.playerId)
-      .then((result) => {
+    const initGame = async () => {
+      try {
+        const result = await startGame(
+          playerSettings.eventId,
+          playerSettings.playerId,
+        );
+
+        // Fetch coding question IDs that match the player's preferred language
+        // so we can filter out coding questions for other languages
+        const langQuestions = await listQuestions(playerSettings.language);
+        const langQuestionIds = new Set(langQuestions.map((q) => q.id));
+
+        // Also fetch all questions to identify which ones are coding
+        const allQuestions = await listQuestions();
+        const codingQuestionIds = new Set(
+          allQuestions.filter((q) => q.category === "Coding").map((q) => q.id),
+        );
+
+        // Keep non-coding questions + coding questions that match the language
+        const filtered = result.questions.filter((q) => {
+          if (!codingQuestionIds.has(q.question_id)) return true;
+          return langQuestionIds.has(q.question_id);
+        });
+
         setGameId(result.game_id);
-        setQuestionQueue(result.questions);
-      })
-      .catch((err) => {
+        setQuestionQueue(filtered);
+      } catch (err) {
         setGameStartError(
           err instanceof Error ? err.message : "Failed to start game",
         );
-      });
-  }, [playerSettings?.eventId, playerSettings?.playerId, restored?.gameId]);
+      }
+    };
+
+    initGame();
+  }, [
+    playerSettings?.eventId,
+    playerSettings?.playerId,
+    playerSettings?.language,
+    restored?.gameId,
+  ]);
 
   // Use player settings or defaults
   const gameData = {
