@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { GamePage } from "@/components/game/GamePage";
 import {
   SignUpScreen,
@@ -10,54 +10,65 @@ import {
   saveSession,
   clearSession,
 } from "@/components/game/sessionStorage";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./App.css";
 
-type Screen = "welcome" | "signup" | "game";
-
-function getInitialState(): {
-  screen: Screen;
-  playerSettings: PlayerSettings | null;
-} {
-  const session = loadSession();
-  if (session?.screen === "game" && session.playerSettings) {
-    return { screen: "game", playerSettings: session.playerSettings };
-  }
-  return { screen: "welcome", playerSettings: null };
-}
-
-function App() {
-  const [initial] = useState(getInitialState);
-  const [currentScreen, setCurrentScreen] = useState<Screen>(initial.screen);
+function AppRoutes() {
+  const navigate = useNavigate();
   const [playerSettings, setPlayerSettings] = useState<PlayerSettings | null>(
-    initial.playerSettings,
+    () => loadSession()?.playerSettings ?? null,
   );
 
   const handleStartNewGame = () => {
     clearSession();
-    setCurrentScreen("signup");
-    saveSession({ screen: "signup", playerSettings: null });
+    navigate("/signup");
   };
 
   const handlePlay = (settings: PlayerSettings) => {
     setPlayerSettings(settings);
-    setCurrentScreen("game");
     saveSession({ screen: "game", playerSettings: settings });
+    navigate("/game");
   };
 
   const handleCancel = () => {
     clearSession();
-    setCurrentScreen("welcome");
+    navigate("/");
   };
 
-  if (currentScreen === "welcome") {
-    return <WelcomePage onStartNewGame={handleStartNewGame} />;
-  }
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={<WelcomePage onStartNewGame={handleStartNewGame} />}
+      />
+      <Route
+        path="/signup"
+        element={<SignUpScreen onPlay={handlePlay} onCancel={handleCancel} />}
+      />
+      <Route
+        path="/game"
+        element={
+          playerSettings || loadSession()?.playerSettings ? (
+            <GamePage
+              playerSettings={playerSettings ?? loadSession()?.playerSettings}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
-  if (currentScreen === "signup") {
-    return <SignUpScreen onPlay={handlePlay} onCancel={handleCancel} />;
-  }
-
-  return <GamePage playerSettings={playerSettings} />;
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
 }
 
 export default App;
