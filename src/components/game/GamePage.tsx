@@ -105,10 +105,17 @@ export function GamePage({
   const [gameStartError, setGameStartError] = useState<string | null>(null);
   const [gameStartTime] = useState(() => restored?.gameStartTime ?? Date.now());
 
+  // Map of tile ID → question ID for persistent tile-question assignment
+  const [tileQuestionMap, setTileQuestionMap] = useState<
+    Record<string, number>
+  >(restored?.tileQuestionMap ?? {});
+
   // Persist game state to sessionStorage whenever key state changes
   useEffect(() => {
     if (gameId) {
       saveSession({
+        screen: "game",
+        playerSettings: playerSettings ?? null,
         gameId,
         questionQueue,
         questionIndex,
@@ -117,10 +124,12 @@ export function GamePage({
         streak,
         gameStartTime,
         gameComplete,
+        tileQuestionMap,
       });
     }
   }, [
     gameId,
+    playerSettings,
     questionQueue,
     questionIndex,
     tiles,
@@ -128,6 +137,7 @@ export function GamePage({
     streak,
     gameStartTime,
     gameComplete,
+    tileQuestionMap,
   ]);
 
   // Start the game via API on mount (only if not restored)
@@ -243,20 +253,26 @@ export function GamePage({
     selectTile(tile);
     setSelectedTile(tile);
 
-    // Get the next question from the queue
-    const nextQ = questionQueue[questionIndex];
-    if (!nextQ) return;
+    // Check if this tile already has an assigned question
+    let questionId = tileQuestionMap[tile.id];
+
+    if (questionId === undefined) {
+      // Assign the next question from the queue to this tile
+      const nextQ = questionQueue[questionIndex];
+      if (!nextQ) return;
+      questionId = nextQ.question_id;
+      setTileQuestionMap((prev) => ({ ...prev, [tile.id]: questionId }));
+      setQuestionIndex((i) => i + 1);
+    }
 
     setLoadingQuestion(true);
     try {
-      const backendQ = await getQuestion(nextQ.question_id);
+      const backendQ = await getQuestion(questionId);
       const frontendQ = convertBackendQuestion(backendQ);
       setCurrentQuestion(frontendQ);
       setShowQuestion(true);
-      setQuestionIndex((i) => i + 1);
     } catch (err) {
       console.error("Failed to fetch question:", err);
-      // Fall back to allowing retry
       setSelectedTile(null);
     } finally {
       setLoadingQuestion(false);
@@ -410,6 +426,8 @@ export function GamePage({
     resetGame(boardConfig);
     setScore(0);
     setStreak(0);
+    setTileQuestionMap({});
+    setQuestionIndex(0);
   };
 
   // Check if current question needs editor (coding or general knowledge)

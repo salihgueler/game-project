@@ -21,6 +21,8 @@ export interface GameSession {
   streak: number;
   gameStartTime: number;
   gameComplete: boolean;
+  /** Maps tile IDs to question IDs so each tile always shows the same question */
+  tileQuestionMap: Record<string, number>;
 }
 
 export function saveSession(session: Partial<GameSession>): void {
