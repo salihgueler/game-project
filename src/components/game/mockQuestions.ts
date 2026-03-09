@@ -84,7 +84,7 @@ export const codingQuestions: CodingQuestion[] = [
     type: "coding",
     difficulty: "easy",
     question: "Write a function that returns the sum of two numbers.",
-    language: "javascript",
+    language: "java",
     starterCode: `function sum(a, b) {
   // Your code here
 }`,
@@ -102,7 +102,7 @@ export const codingQuestions: CodingQuestion[] = [
     type: "coding",
     difficulty: "easy",
     question: "Write a function that returns the larger of two numbers.",
-    language: "javascript",
+    language: "java",
     starterCode: `function max(a, b) {
   // Your code here
 }`,
@@ -120,7 +120,7 @@ export const codingQuestions: CodingQuestion[] = [
     type: "coding",
     difficulty: "medium",
     question: "Write a function that reverses a string.",
-    language: "javascript",
+    language: "java",
     starterCode: `function reverseString(str) {
   // Your code here
 }`,
@@ -138,7 +138,7 @@ export const codingQuestions: CodingQuestion[] = [
     type: "coding",
     difficulty: "medium",
     question: "Write a function that checks if a number is prime.",
-    language: "javascript",
+    language: "java",
     starterCode: `function isPrime(n) {
   // Your code here
 }`,
@@ -156,7 +156,7 @@ export const codingQuestions: CodingQuestion[] = [
     type: "coding",
     difficulty: "hard",
     question: "Write a function that finds the nth Fibonacci number.",
-    language: "javascript",
+    language: "java",
     starterCode: `function fibonacci(n) {
   // Your code here
 }`,

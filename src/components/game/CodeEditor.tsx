@@ -4,7 +4,7 @@ import type { KeyboardEvent, ChangeEvent } from "react";
 interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
-  language: "javascript" | "typescript" | "python";
+  language: "java" | "typescript" | "python";
   placeholder?: string;
 }
 
@@ -95,7 +95,7 @@ function highlightCode(code: string, language: string): string {
 
   const keywords = language === "python" ? pyKeywords : jsKeywords;
 
-  const isJS = language === "javascript" || language === "typescript";
+  const isJS = language === "java" || language === "typescript";
   const isPy = language === "python";
 
   // Build a combined regex that matches tokens in priority order

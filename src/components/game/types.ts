@@ -24,7 +24,7 @@ export interface MultipleChoiceQuestion extends BaseQuestion {
 
 export interface CodingQuestion extends BaseQuestion {
   type: "coding";
-  language: "javascript" | "typescript" | "python";
+  language: "java" | "typescript" | "python";
   starterCode: string;
   expectedOutput: string;
   testCases: Array<{

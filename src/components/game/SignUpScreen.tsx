@@ -7,7 +7,7 @@ import { FontSizeSelector } from "./FontSizeSelector";
 
 export interface PlayerSettings {
   username: string;
-  language: "javascript" | "typescript" | "python";
+  language: "java" | "typescript" | "python";
   difficulty: "easy" | "medium" | "hard";
   avatar: string;
   playerId: number;
@@ -22,7 +22,7 @@ interface SignUpScreenProps {
 const AVATARS = ["👻", "👾", "♟️", "😀", "🦄", "🐱", "🏴‍☠️", "🤖", "🦊", "🐸"];
 
 const LANGUAGES = [
-  { value: "javascript", label: "JavaScript" },
+  { value: "java", label: "Java" },
   { value: "typescript", label: "TypeScript" },
   { value: "python", label: "Python" },
 ] as const;
@@ -52,8 +52,7 @@ function containsProfanity(text: string): boolean {
 export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const [username, setUsername] = useState("");
   const [accessCode, setAccessCode] = useState("");
-  const [language, setLanguage] =
-    useState<PlayerSettings["language"]>("javascript");
+  const [language, setLanguage] = useState<PlayerSettings["language"]>("java");
   const [difficulty, setDifficulty] =
     useState<PlayerSettings["difficulty"]>("medium");
   const [avatar, setAvatar] = useState(AVATARS[0]);

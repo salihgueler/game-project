@@ -264,12 +264,10 @@ export function convertBackendQuestion(bq: BackendQuestion): Question {
   }
 
   if (bq.category === "Coding") {
-    const lang = (bq.code_programming_language ?? "javascript").toLowerCase();
+    const lang = (bq.code_programming_language ?? "java").toLowerCase();
     const validLang = (
-      ["javascript", "typescript", "python"].includes(lang)
-        ? lang
-        : "javascript"
-    ) as "javascript" | "typescript" | "python";
+      ["java", "typescript", "python"].includes(lang) ? lang : "java"
+    ) as "java" | "typescript" | "python";
 
     const coding: CodingQuestion = {
       id: `q-${bq.id}`,
