@@ -18,7 +18,31 @@ export function QuestionPanel({
 }: QuestionPanelProps) {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [removedOptionId, setRemovedOptionId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const handleHintClick = () => {
+    if (!showHint) {
+      // First time showing hint — also remove one wrong answer
+      const wrongOptions = question.options.filter(
+        (opt) => opt.id !== question.correctOptionId,
+      );
+      if (wrongOptions.length > 0) {
+        const randomWrong =
+          wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+        setRemovedOptionId(randomWrong.id);
+        // If the removed option was selected, clear selection
+        if (selectedOptionId === randomWrong.id) {
+          setSelectedOptionId(null);
+        }
+      }
+    }
+    setShowHint(!showHint);
+  };
+
+  const visibleOptions = removedOptionId
+    ? question.options.filter((opt) => opt.id !== removedOptionId)
+    : question.options;
 
   const handleCopyToClipboard = async () => {
     let textToCopy = question.question;
@@ -80,7 +104,7 @@ export function QuestionPanel({
           {copied ? "Copied!" : "Copy"}
         </button>
         <button
-          onClick={() => setShowHint(!showHint)}
+          onClick={handleHintClick}
           className={`flex items-center gap-1.5 border-2 px-3 py-2 rounded-lg text-sm transition-colors ${
             showHint
               ? "bg-blue-400 border-blue-500 text-slate-900"
@@ -119,7 +143,7 @@ export function QuestionPanel({
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
-            {question.options.map((option) => (
+            {visibleOptions.map((option) => (
               <button
                 key={option.id}
                 onClick={() => setSelectedOptionId(option.id)}
