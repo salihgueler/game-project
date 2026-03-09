@@ -28,12 +28,12 @@ export function EditorPanel({
     let textToCopy = question.question;
     if (isCoding) {
       const codingQ = question as CodingQuestion;
-      textToCopy += "\n\nExpected output: " + codingQ.expectedOutput;
       textToCopy +=
-        "\n\nTest Cases:\n" +
+        "\n\nSample Input:\n" +
         codingQ.testCases
           .map((tc) => `${tc.input} → ${tc.expectedOutput}`)
           .join("\n");
+      textToCopy += "\n\nExpected Output: " + codingQ.expectedOutput;
     }
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -120,17 +120,9 @@ export function EditorPanel({
             </p>
             {isCoding && (
               <>
-                <div className="mt-4 p-4 bg-slate-900 rounded-xl">
-                  <p className="text-slate-400 text-sm md:text-base mb-2">
-                    Expected behavior:
-                  </p>
-                  <p className="text-green-400 text-base md:text-lg font-mono">
-                    {(question as CodingQuestion).expectedOutput}
-                  </p>
-                </div>
                 <div className="mt-4">
                   <p className="text-slate-700 text-sm md:text-base font-medium mb-2">
-                    Test Cases:
+                    Sample Input:
                   </p>
                   <div className="space-y-2">
                     {(question as CodingQuestion).testCases.map((tc, idx) => (
@@ -146,6 +138,14 @@ export function EditorPanel({
                       </div>
                     ))}
                   </div>
+                </div>
+                <div className="mt-4 p-4 bg-slate-900 rounded-xl">
+                  <p className="text-slate-400 text-sm md:text-base mb-2">
+                    Expected Output:
+                  </p>
+                  <p className="text-green-400 text-base md:text-lg font-mono">
+                    {(question as CodingQuestion).expectedOutput}
+                  </p>
                 </div>
               </>
             )}
