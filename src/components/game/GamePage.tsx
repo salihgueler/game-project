@@ -155,12 +155,14 @@ export function GamePage({
         );
 
         // Fetch coding question IDs that match the player's preferred language
-        // so we can filter out coding questions for other languages
         const langQuestions = await listQuestions(playerSettings.language);
         const langQuestionIds = new Set(langQuestions.map((q) => q.id));
 
-        // Also fetch all questions to identify which ones are coding
+        // Fetch all questions to build a category map
         const allQuestions = await listQuestions();
+        const categoryMap = new Map<number, string>();
+        allQuestions.forEach((q) => categoryMap.set(q.id, q.category));
+
         const codingQuestionIds = new Set(
           allQuestions.filter((q) => q.category === "Coding").map((q) => q.id),
         );
@@ -171,8 +173,65 @@ export function GamePage({
           return langQuestionIds.has(q.question_id);
         });
 
+        // Separate into buckets by category and shuffle each
+        const shuffle = <T,>(arr: T[]): T[] => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        const coding = shuffle(
+          filtered.filter((q) => categoryMap.get(q.question_id) === "Coding"),
+        );
+        const mc = shuffle(
+          filtered.filter(
+            (q) => categoryMap.get(q.question_id) === "MultipleChoice",
+          ),
+        );
+        const gk = shuffle(
+          filtered.filter((q) => categoryMap.get(q.question_id) === "General"),
+        );
+
+        // Interleave with 40% coding, 40% MC, 20% GK distribution
+        const total = filtered.length;
+        const targetCoding = Math.round(total * 0.4);
+        const targetMC = Math.round(total * 0.4);
+        const distributed: GameStartQuestion[] = [];
+        let ci = 0,
+          mi = 0,
+          gi = 0;
+
+        // Fill target counts, then append remaining
+        const pattern = [
+          ...Array.from<string>({ length: targetCoding }).fill("Coding"),
+          ...Array.from<string>({ length: targetMC }).fill("MC"),
+          ...Array.from<string>({
+            length: total - targetCoding - targetMC,
+          }).fill("GK"),
+        ];
+        // Shuffle the pattern so types are randomized across the board
+        const shuffledPattern = shuffle(pattern);
+
+        for (const type of shuffledPattern) {
+          if (type === "Coding" && ci < coding.length) {
+            distributed.push(coding[ci++]);
+          } else if (type === "MC" && mi < mc.length) {
+            distributed.push(mc[mi++]);
+          } else if (type === "GK" && gi < gk.length) {
+            distributed.push(gk[gi++]);
+          } else {
+            // Fallback: pick from whichever bucket has remaining
+            if (ci < coding.length) distributed.push(coding[ci++]);
+            else if (mi < mc.length) distributed.push(mc[mi++]);
+            else if (gi < gk.length) distributed.push(gk[gi++]);
+          }
+        }
+
         setGameId(result.game_id);
-        setQuestionQueue(filtered);
+        setQuestionQueue(distributed);
       } catch (err) {
         setGameStartError(
           err instanceof Error ? err.message : "Failed to start game",
