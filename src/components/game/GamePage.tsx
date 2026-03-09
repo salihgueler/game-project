@@ -38,6 +38,7 @@ import { LeaderboardPanel } from "./LeaderboardPanel";
 import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
 import { ENABLE_SKIP_QUESTION } from "./featureFlags";
 import { loadSession, saveSession, clearSession } from "./sessionStorage";
+import { FontSizeSelector } from "./FontSizeSelector";
 
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
@@ -486,6 +487,7 @@ export function GamePage({
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <FontSizeSelector />
             <div className="hidden md:flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
               <Award className="w-4 h-4 text-amber-400" />
               <span className="text-white font-medium">

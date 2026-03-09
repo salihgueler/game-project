@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Compass, HelpCircle, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
+import { FontSizeSelector } from "./FontSizeSelector";
 
 interface WelcomePageProps {
   onStartNewGame: () => void;
@@ -73,16 +74,19 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
       {/* Main content */}
       <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
         {/* Header */}
-        <header className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
-            <Compass className="w-7 h-7 text-white" />
+        <header className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+              <Compass className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold text-white">
+                Treasure Hunt Quest
+              </h1>
+              <p className="text-slate-400 text-sm">Welcome, adventurer</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white">
-              Treasure Hunt Quest
-            </h1>
-            <p className="text-slate-400 text-sm">Welcome, adventurer</p>
-          </div>
+          <FontSizeSelector />
         </header>
 
         {/* Main layout */}
