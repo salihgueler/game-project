@@ -37,6 +37,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
 import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
 import { ENABLE_SKIP_QUESTION } from "./featureFlags";
+import { loadSession, saveSession, clearSession } from "./sessionStorage";
 
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
@@ -48,11 +49,23 @@ interface GamePageProps {
   boardConfig?: BoardConfig;
 }
 
+function getRestoredSession() {
+  const session = loadSession();
+  if (session?.gameId && session.tiles?.length > 0) {
+    return session;
+  }
+  return null;
+}
+
 export function GamePage({
   playerSettings,
   boardConfig = defaultBoardConfig,
 }: GamePageProps) {
-  const [initialTiles] = useState(() => generateBoard(boardConfig));
+  const [restored] = useState(getRestoredSession);
+
+  const [initialTiles] = useState(
+    () => restored?.tiles ?? generateBoard(boardConfig),
+  );
   const {
     tiles,
     currentTileId,
@@ -60,7 +73,11 @@ export function GamePage({
     selectTile,
     completeTile,
     resetGame,
-  } = useGameLogic(initialTiles, boardConfig.columns);
+  } = useGameLogic(
+    initialTiles,
+    boardConfig.columns,
+    restored?.gameComplete ?? false,
+  );
 
   const [selectedTile, setSelectedTile] = useState<TileState | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
@@ -72,20 +89,50 @@ export function GamePage({
   } | null>(null);
 
   // Scoring state
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
+  const [score, setScore] = useState(restored?.score ?? 0);
+  const [streak, setStreak] = useState(restored?.streak ?? 0);
   const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
 
   // Backend game state
-  const [gameId, setGameId] = useState<number | null>(null);
-  const [questionQueue, setQuestionQueue] = useState<GameStartQuestion[]>([]);
-  const [questionIndex, setQuestionIndex] = useState(0);
+  const [gameId, setGameId] = useState<number | null>(restored?.gameId ?? null);
+  const [questionQueue, setQuestionQueue] = useState<GameStartQuestion[]>(
+    restored?.questionQueue ?? [],
+  );
+  const [questionIndex, setQuestionIndex] = useState(
+    restored?.questionIndex ?? 0,
+  );
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [gameStartError, setGameStartError] = useState<string | null>(null);
-  const [gameStartTime] = useState(() => Date.now());
+  const [gameStartTime] = useState(() => restored?.gameStartTime ?? Date.now());
 
-  // Start the game via API on mount
+  // Persist game state to sessionStorage whenever key state changes
   useEffect(() => {
+    if (gameId) {
+      saveSession({
+        gameId,
+        questionQueue,
+        questionIndex,
+        tiles,
+        score,
+        streak,
+        gameStartTime,
+        gameComplete,
+      });
+    }
+  }, [
+    gameId,
+    questionQueue,
+    questionIndex,
+    tiles,
+    score,
+    streak,
+    gameStartTime,
+    gameComplete,
+  ]);
+
+  // Start the game via API on mount (only if not restored)
+  useEffect(() => {
+    if (restored?.gameId) return; // Already restored from session
     if (!playerSettings?.eventId || !playerSettings?.playerId) return;
 
     startGame(playerSettings.eventId, playerSettings.playerId)
@@ -98,7 +145,7 @@ export function GamePage({
           err instanceof Error ? err.message : "Failed to start game",
         );
       });
-  }, [playerSettings?.eventId, playerSettings?.playerId]);
+  }, [playerSettings?.eventId, playerSettings?.playerId, restored?.gameId]);
 
   // Use player settings or defaults
   const gameData = {
@@ -184,6 +231,9 @@ export function GamePage({
           (err) => console.error("Failed to end game:", err),
         );
       }
+
+      // Clear session when game is done
+      clearSession();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameComplete]);
@@ -356,6 +406,7 @@ export function GamePage({
   };
 
   const handleResetGame = () => {
+    clearSession();
     resetGame(boardConfig);
     setScore(0);
     setStreak(0);

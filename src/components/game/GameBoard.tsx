@@ -218,10 +218,14 @@ export function generateBoard(
   return tiles;
 }
 
-export function useGameLogic(initialTiles: TileState[], columns: number = 7) {
+export function useGameLogic(
+  initialTiles: TileState[],
+  columns: number = 7,
+  restoredGameComplete: boolean = false,
+) {
   const [tiles, setTiles] = useState<TileState[]>(initialTiles);
   const [currentTileId, setCurrentTileId] = useState<string | null>(null);
-  const [gameComplete, setGameComplete] = useState(false);
+  const [gameComplete, setGameComplete] = useState(restoredGameComplete);
 
   const completeTile = useCallback(
     (tileId: string) => {
