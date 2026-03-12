@@ -10,6 +10,7 @@ import {
 import { QuestionPanel } from "./QuestionPanel";
 import { EditorPanel } from "./EditorPanel";
 import { FailModal } from "./FailModal";
+import { SuccessModal } from "./SuccessModal";
 import {
   startGame,
   endGame,
@@ -90,6 +91,8 @@ export function GamePage({
     explanation: string;
     correctAnswer: string;
   } | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successPoints, setSuccessPoints] = useState(0);
 
   // Scoring state
   const [score, setScore] = useState(restored?.score ?? 0);
@@ -281,13 +284,14 @@ export function GamePage({
     },
   };
 
-  const awardPoints = (difficulty: "easy" | "medium" | "hard") => {
+  const awardPoints = (difficulty: "easy" | "medium" | "hard"): number => {
     const base = POINTS_BY_DIFFICULTY[difficulty];
     const newStreak = streak + 1;
     const multiplier = newStreak >= 3 ? 2 : 1;
     const points = base * multiplier;
     setScore((prev) => prev + points);
     setStreak(newStreak);
+    return points;
   };
 
   const breakStreak = () => {
@@ -345,6 +349,18 @@ export function GamePage({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameComplete]);
+
+  const handleCorrectAnswer = (
+    difficulty: "easy" | "medium" | "hard",
+    tileId: string,
+  ) => {
+    const points = awardPoints(difficulty);
+    completeTile(tileId);
+    setShowQuestion(false);
+    setCurrentQuestion(null);
+    setSuccessPoints(points);
+    setShowSuccessModal(true);
+  };
 
   const handleTileClick = async (tile: TileState) => {
     if (
@@ -409,11 +425,7 @@ export function GamePage({
       );
 
       if (result.correct) {
-        awardPoints(selectedTile.difficulty);
-        completeTile(selectedTile.id);
-        setShowQuestion(false);
-        setSelectedTile(null);
-        setCurrentQuestion(null);
+        handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
       } else {
         breakStreak();
         setFailData({
@@ -428,11 +440,7 @@ export function GamePage({
       // Fallback to local evaluation
       const isCorrect = selectedOptionId === currentQuestion.correctOptionId;
       if (isCorrect) {
-        awardPoints(selectedTile.difficulty);
-        completeTile(selectedTile.id);
-        setShowQuestion(false);
-        setSelectedTile(null);
-        setCurrentQuestion(null);
+        handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
       } else {
         breakStreak();
         const correctOption = currentQuestion.options.find(
@@ -458,11 +466,7 @@ export function GamePage({
       const result = await submitAnswer(currentQuestion.backendId!, answer);
 
       if (result.correct) {
-        awardPoints(selectedTile.difficulty);
-        completeTile(selectedTile.id);
-        setShowQuestion(false);
-        setSelectedTile(null);
-        setCurrentQuestion(null);
+        handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
       } else {
         breakStreak();
         setFailData({
@@ -494,11 +498,7 @@ export function GamePage({
       }
 
       if (isCorrect) {
-        awardPoints(selectedTile.difficulty);
-        completeTile(selectedTile.id);
-        setShowQuestion(false);
-        setSelectedTile(null);
-        setCurrentQuestion(null);
+        handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
       } else {
         breakStreak();
         setFailData({
@@ -519,11 +519,7 @@ export function GamePage({
 
   const handleSkipQuestion = () => {
     if (!selectedTile) return;
-    awardPoints(selectedTile.difficulty);
-    completeTile(selectedTile.id);
-    setShowQuestion(false);
-    setSelectedTile(null);
-    setCurrentQuestion(null);
+    handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
   };
 
   const handleCloseFailModal = () => {
@@ -531,6 +527,12 @@ export function GamePage({
     setFailData(null);
     setSelectedTile(null);
     setCurrentQuestion(null);
+  };
+
+  const handleCloseSuccessModal = () => {
+    setShowSuccessModal(false);
+    setSuccessPoints(0);
+    setSelectedTile(null);
   };
 
   const handleResetGame = () => {
@@ -849,6 +851,14 @@ export function GamePage({
           explanation={failData.explanation}
           correctAnswer={failData.correctAnswer}
           onClose={handleCloseFailModal}
+        />
+      )}
+
+      {showSuccessModal && (
+        <SuccessModal
+          points={successPoints}
+          streak={streak}
+          onClose={handleCloseSuccessModal}
         />
       )}
 
