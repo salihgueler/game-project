@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   GameBoard,
   generateBoard,
@@ -520,6 +521,13 @@ export function GamePage({
     setQuestionIndex(0);
   };
 
+  const navigate = useNavigate();
+
+  const handleFinishAndRedirect = () => {
+    clearSession();
+    navigate("/");
+  };
+
   // Check if current question needs editor (coding or general knowledge)
   const needsEditor =
     currentQuestion &&
@@ -824,7 +832,7 @@ export function GamePage({
       {gameComplete && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 rounded-3xl p-1 shadow-2xl shadow-amber-500/30">
-            <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-[22px] p-8 max-w-md w-full text-center">
+            <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-[22px] p-8 max-w-lg w-full text-center">
               <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
                 <Trophy className="w-14 h-14 text-white drop-shadow-lg" />
               </div>
@@ -841,11 +849,33 @@ export function GamePage({
                   {completedCount} / {totalTiles} tiles completed
                 </p>
               </div>
+              <div className="flex gap-4 justify-center mb-6">
+                <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
+                  <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center">
+                    <span className="text-slate-400 text-xs text-center px-2">
+                      Survey QR Code
+                    </span>
+                  </div>
+                  <p className="text-white/90 text-sm font-medium">
+                    Take the Survey
+                  </p>
+                </div>
+                <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
+                  <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center">
+                    <span className="text-slate-400 text-xs text-center px-2">
+                      Badge QR Code
+                    </span>
+                  </div>
+                  <p className="text-white/90 text-sm font-medium">
+                    Generate a Badge
+                  </p>
+                </div>
+              </div>
               <button
-                onClick={handleResetGame}
+                onClick={handleFinishAndRedirect}
                 className="bg-white text-orange-600 hover:bg-orange-50 px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:scale-105"
               >
-                Play Again
+                Continue
               </button>
             </div>
           </div>
