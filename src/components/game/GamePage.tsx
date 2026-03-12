@@ -113,6 +113,11 @@ export function GamePage({
     Record<string, number>
   >(restored?.tileQuestionMap ?? {});
 
+  // Map of tile ID → player's submitted answer
+  const [tileAnswerMap, setTileAnswerMap] = useState<Record<string, string>>(
+    restored?.tileAnswerMap ?? {},
+  );
+
   // Persist game state to sessionStorage whenever key state changes
   useEffect(() => {
     if (gameId) {
@@ -128,6 +133,7 @@ export function GamePage({
         gameStartTime,
         gameComplete,
         tileQuestionMap,
+        tileAnswerMap,
       });
     }
   }, [
@@ -141,6 +147,7 @@ export function GamePage({
     gameStartTime,
     gameComplete,
     tileQuestionMap,
+    tileAnswerMap,
   ]);
 
   // Start the game via API on mount (only if not restored)
@@ -389,6 +396,12 @@ export function GamePage({
     );
     if (!selectedOption) return;
 
+    // Persist the player's answer
+    setTileAnswerMap((prev) => ({
+      ...prev,
+      [selectedTile.id]: selectedOption.text,
+    }));
+
     try {
       const result = await submitAnswer(
         currentQuestion.backendId!,
@@ -437,6 +450,9 @@ export function GamePage({
 
   const handleSubmitEditorAnswer = async (answer: string) => {
     if (!currentQuestion || !selectedTile) return;
+
+    // Persist the player's answer
+    setTileAnswerMap((prev) => ({ ...prev, [selectedTile.id]: answer }));
 
     try {
       const result = await submitAnswer(currentQuestion.backendId!, answer);
@@ -523,6 +539,7 @@ export function GamePage({
     setScore(0);
     setStreak(0);
     setTileQuestionMap({});
+    setTileAnswerMap({});
     setQuestionIndex(0);
   };
 
@@ -616,6 +633,7 @@ export function GamePage({
               tileTitle={selectedTile.title}
               onSubmit={handleSubmitEditorAnswer}
               onPass={handlePass}
+              initialAnswer={tileAnswerMap[selectedTile.id]}
             />
             {ENABLE_SKIP_QUESTION && (
               <button

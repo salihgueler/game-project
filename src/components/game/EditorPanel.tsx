@@ -9,6 +9,7 @@ interface EditorPanelProps {
   tileTitle: string;
   onSubmit: (answer: string) => void;
   onPass: () => void;
+  initialAnswer?: string;
 }
 
 export function EditorPanel({
@@ -16,10 +17,11 @@ export function EditorPanel({
   tileTitle,
   onSubmit,
   onPass,
+  initialAnswer,
 }: EditorPanelProps) {
   const isCoding = question.type === "coding";
   const [code, setCode] = useState(
-    isCoding ? (question as CodingQuestion).starterCode : "",
+    initialAnswer ?? (isCoding ? (question as CodingQuestion).starterCode : ""),
   );
   const [showHint, setShowHint] = useState(false);
   const [copied, setCopied] = useState(false);
