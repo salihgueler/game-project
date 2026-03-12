@@ -129,7 +129,7 @@ export function GameBoard({
               description={tile.description}
               overlay={getOverlayIcon(tile.status)}
               onClick={() => onTileClick(tile)}
-              disabled={tile.status === "locked"}
+              disabled={tile.status === "locked" || tile.status === "completed"}
               className={
                 tile.id === currentTileId
                   ? "ring-4 ring-yellow-400 ring-offset-2 ring-offset-slate-800 rounded-full"

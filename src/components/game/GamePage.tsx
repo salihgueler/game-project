@@ -340,7 +340,12 @@ export function GamePage({
   }, [gameComplete]);
 
   const handleTileClick = async (tile: TileState) => {
-    if (tile.status === "locked" || loadingQuestion) return;
+    if (
+      tile.status === "locked" ||
+      tile.status === "completed" ||
+      loadingQuestion
+    )
+      return;
     selectTile(tile);
     setSelectedTile(tile);
 
