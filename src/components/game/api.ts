@@ -243,6 +243,28 @@ export async function getHint(questionId: number): Promise<HintResponse> {
   return res.json();
 }
 
+// --- Config API (auth required) ---
+
+export interface ConfigEntry {
+  key: string;
+  value: string;
+  description: string;
+}
+
+export async function getConfig(): Promise<Record<string, string>> {
+  const res = await authFetch(`${API_BASE}/api/config`);
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error ?? "Failed to fetch config");
+  }
+  const entries: ConfigEntry[] = await res.json();
+  const map: Record<string, string> = {};
+  for (const entry of entries) {
+    map[entry.key] = entry.value;
+  }
+  return map;
+}
+
 // --- Converters: Backend → Frontend types ---
 
 import type {

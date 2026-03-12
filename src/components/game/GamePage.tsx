@@ -18,6 +18,7 @@ import {
   submitAnswer,
   convertBackendQuestion,
   listQuestions,
+  getConfig,
   type GameStartQuestion,
 } from "./api";
 import type {
@@ -39,7 +40,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
 import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
-import { ENABLE_SKIP_QUESTION } from "./featureFlags";
+// ENABLE_SKIP_QUESTION is now driven by the backend config (auto_pass_all_questions)
 import { loadSession, saveSession, clearSession } from "./sessionStorage";
 import { FontSizeSelector } from "./FontSizeSelector";
 
@@ -110,6 +111,18 @@ export function GamePage({
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [gameStartError, setGameStartError] = useState<string | null>(null);
   const [gameStartTime] = useState(() => restored?.gameStartTime ?? Date.now());
+
+  // Skip Question button visibility driven by backend config
+  const [enableSkipQuestion, setEnableSkipQuestion] = useState(false);
+
+  useEffect(() => {
+    getConfig()
+      .then((cfg) => {
+        const val = cfg["auto_pass_all_questions"];
+        setEnableSkipQuestion(val === "true" || val === "1");
+      })
+      .catch((err) => console.error("Failed to fetch config:", err));
+  }, []);
 
   // Map of tile ID → question ID for persistent tile-question assignment
   const [tileQuestionMap, setTileQuestionMap] = useState<
@@ -655,7 +668,7 @@ export function GamePage({
               onPass={handlePass}
               initialAnswer={tileAnswerMap[selectedTile.id]}
             />
-            {ENABLE_SKIP_QUESTION && (
+            {enableSkipQuestion && (
               <button
                 onClick={handleSkipQuestion}
                 className="self-end bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -742,7 +755,7 @@ export function GamePage({
                     onSubmit={handleSubmitMultipleChoice}
                     onPass={handlePass}
                   />
-                  {ENABLE_SKIP_QUESTION && (
+                  {enableSkipQuestion && (
                     <button
                       onClick={handleSkipQuestion}
                       className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
