@@ -243,6 +243,24 @@ export function GamePage({
 
         setGameId(result.game_id);
         setQuestionQueue(distributed);
+
+        // Validate 40/40/20 distribution
+        const distCoding = distributed.filter(
+          (q) => categoryMap.get(q.question_id) === "Coding",
+        ).length;
+        const distMC = distributed.filter(
+          (q) => categoryMap.get(q.question_id) === "MultipleChoice",
+        ).length;
+        const distGK = distributed.filter(
+          (q) => categoryMap.get(q.question_id) === "General",
+        ).length;
+        const distTotal = distributed.length;
+        console.info(
+          `[Question Distribution] Total: ${distTotal} | ` +
+            `Coding: ${distCoding} (${((distCoding / distTotal) * 100).toFixed(1)}%) | ` +
+            `MC: ${distMC} (${((distMC / distTotal) * 100).toFixed(1)}%) | ` +
+            `GK: ${distGK} (${((distGK / distTotal) * 100).toFixed(1)}%)`,
+        );
       } catch (err) {
         setGameStartError(
           err instanceof Error ? err.message : "Failed to start game",
