@@ -2,12 +2,20 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { listEvents, deleteEvent, type AdminEvent } from "./adminApi";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 10;
 
 export function AdminDashboard() {
   const navigate = useNavigate();
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = events.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const fetchEvents = async () => {
     try {
@@ -69,62 +77,73 @@ export function AdminDashboard() {
           No events yet. Create one to get started.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-700">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-800 text-slate-300 uppercase text-xs tracking-wider">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Theme</th>
-                <th className="px-4 py-3">Access Code</th>
-                <th className="px-4 py-3">Question Bank</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-700">
-              {events.map((ev) => (
-                <tr
-                  key={ev.id}
-                  className="hover:bg-slate-800/50 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-slate-100">
-                    {ev.name}
-                  </td>
-                  <td className="px-4 py-3 text-slate-300">{ev.theme}</td>
-                  <td className="px-4 py-3">
-                    <code className="rounded bg-slate-700 px-2 py-0.5 text-amber-300 text-xs font-mono">
-                      {ev.access_code}
-                    </code>
-                  </td>
-                  <td className="px-4 py-3 text-slate-300">
-                    {ev.question_bank_name ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-slate-400">
-                    {new Date(ev.created_at).toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => navigate(`/admin/events/${ev.id}/edit`)}
-                        className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
-                        aria-label={`Edit ${ev.name}`}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(ev)}
-                        className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
-                        aria-label={`Delete ${ev.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
+        <>
+          <div className="overflow-x-auto rounded-lg border border-slate-700">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-800 text-slate-300 uppercase text-xs tracking-wider">
+                <tr>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Theme</th>
+                  <th className="px-4 py-3">Access Code</th>
+                  <th className="px-4 py-3">Question Bank</th>
+                  <th className="px-4 py-3">Created</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-700">
+                {paged.map((ev) => (
+                  <tr
+                    key={ev.id}
+                    className="hover:bg-slate-800/50 transition-colors"
+                  >
+                    <td className="px-4 py-3 font-medium text-slate-100">
+                      {ev.name}
+                    </td>
+                    <td className="px-4 py-3 text-slate-300">{ev.theme}</td>
+                    <td className="px-4 py-3">
+                      <code className="rounded bg-slate-700 px-2 py-0.5 text-amber-300 text-xs font-mono">
+                        {ev.access_code}
+                      </code>
+                    </td>
+                    <td className="px-4 py-3 text-slate-300">
+                      {ev.question_bank_name ?? "\u2014"}
+                    </td>
+                    <td className="px-4 py-3 text-slate-400">
+                      {new Date(ev.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() =>
+                            navigate(`/admin/events/${ev.id}/edit`)
+                          }
+                          className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
+                          aria-label={`Edit ${ev.name}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(ev)}
+                          className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
+                          aria-label={`Delete ${ev.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={events.length}
+            pageSize={PAGE_SIZE}
+          />
+        </>
       )}
     </div>
   );
