@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Plus,
   Pencil,
@@ -6,6 +6,7 @@ import {
   Loader2,
   X,
   Save,
+  Search,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -18,12 +19,14 @@ import {
   type CreateQuestionPayload,
   type UpdateQuestionPayload,
 } from "./adminApi";
+import { Pagination } from "./Pagination";
 
 type Category = "Coding" | "General" | "MultipleChoice";
 type Difficulty = "Easy" | "Moderate" | "Hard";
 
 const CATEGORIES: Category[] = ["Coding", "General", "MultipleChoice"];
 const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Hard"];
+const PAGE_SIZE = 15;
 
 interface QuestionFormData {
   category: Category;
@@ -107,6 +110,43 @@ export function Questions() {
 
   // expand row
   const [expandedId, setExpandedId] = useState<number | null>(null);
+
+  // filters
+  const [searchText, setSearchText] = useState("");
+  const [filterCategory, setFilterCategory] = useState<Category | "">("");
+  const [filterDifficulty, setFilterDifficulty] = useState<Difficulty | "">("");
+
+  // pagination
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const filtered = useMemo(() => {
+    let result = questions;
+    if (searchText.trim()) {
+      const lower = searchText.toLowerCase();
+      result = result.filter((q) =>
+        q.description.toLowerCase().includes(lower),
+      );
+    }
+    if (filterCategory) {
+      result = result.filter((q) => q.category === filterCategory);
+    }
+    if (filterDifficulty) {
+      result = result.filter((q) => q.difficulty === filterDifficulty);
+    }
+    return result;
+  }, [questions, searchText, filterCategory, filterDifficulty]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchText, filterCategory, filterDifficulty]);
 
   const fetchQuestions = async () => {
     try {
@@ -213,6 +253,49 @@ export function Questions() {
           role="alert"
         >
           {error}
+        </div>
+      )}
+
+      {/* ---- Filters ---- */}
+      {!showForm && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search questions…"
+              className="w-full rounded-md border border-slate-600 bg-slate-700 pl-8 pr-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+            />
+          </div>
+          <select
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value as Category | "")}
+            className="rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            aria-label="Filter by category"
+          >
+            <option value="">All Categories</option>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={filterDifficulty}
+            onChange={(e) =>
+              setFilterDifficulty(e.target.value as Difficulty | "")
+            }
+            className="rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+            aria-label="Filter by difficulty"
+          >
+            <option value="">All Difficulties</option>
+            {DIFFICULTIES.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
         </div>
       )}
 
@@ -465,74 +548,89 @@ export function Questions() {
         <div className="flex items-center justify-center py-12 text-slate-400">
           <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading questions…
         </div>
-      ) : questions.length === 0 ? (
-        <p className="text-slate-400 py-8 text-center">No questions yet.</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-slate-400 py-8 text-center">
+          {questions.length === 0
+            ? "No questions yet."
+            : "No questions match your filters."}
+        </p>
       ) : (
-        <div className="rounded-lg border border-slate-700 divide-y divide-slate-700">
-          {questions.map((q) => (
-            <div key={q.id}>
-              <div
-                className="flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 cursor-pointer transition-colors"
-                onClick={() => setExpandedId(expandedId === q.id ? null : q.id)}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs text-slate-500 w-8 shrink-0">
-                    #{q.question_number}
-                  </span>
-                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
-                    {q.category}
-                  </span>
-                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
-                    {q.difficulty}
-                  </span>
-                  <span className="text-sm text-slate-200 truncate">
-                    {q.description}
-                  </span>
+        <>
+          <div className="rounded-lg border border-slate-700 divide-y divide-slate-700">
+            {paged.map((q) => (
+              <div key={q.id}>
+                <div
+                  className="flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 cursor-pointer transition-colors"
+                  onClick={() =>
+                    setExpandedId(expandedId === q.id ? null : q.id)
+                  }
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="font-mono text-xs text-slate-500 w-8 shrink-0">
+                      #{q.question_number}
+                    </span>
+                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
+                      {q.category}
+                    </span>
+                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
+                      {q.difficulty}
+                    </span>
+                    <span className="text-sm text-slate-200 truncate">
+                      {q.description}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEdit(q);
+                      }}
+                      className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
+                      aria-label={`Edit question #${q.question_number}`}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(q);
+                      }}
+                      className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
+                      aria-label={`Delete question #${q.question_number}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                    {expandedId === q.id ? (
+                      <ChevronUp className="h-4 w-4 text-slate-500" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-slate-500" />
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0 ml-2">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openEdit(q);
-                    }}
-                    className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
-                    aria-label={`Edit question #${q.question_number}`}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(q);
-                    }}
-                    className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
-                    aria-label={`Delete question #${q.question_number}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                  {expandedId === q.id ? (
-                    <ChevronUp className="h-4 w-4 text-slate-500" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-slate-500" />
-                  )}
-                </div>
+                {expandedId === q.id && (
+                  <div className="px-4 pb-3 text-sm space-y-1 bg-slate-800/30">
+                    <p className="text-slate-300 whitespace-pre-wrap">
+                      {q.description}
+                    </p>
+                    <p className="text-slate-500">
+                      Banks:{" "}
+                      {q.question_banks.length > 0
+                        ? q.question_banks.map((b) => b.name).join(", ")
+                        : "None"}
+                    </p>
+                  </div>
+                )}
               </div>
-              {expandedId === q.id && (
-                <div className="px-4 pb-3 text-sm space-y-1 bg-slate-800/30">
-                  <p className="text-slate-300 whitespace-pre-wrap">
-                    {q.description}
-                  </p>
-                  <p className="text-slate-500">
-                    Banks:{" "}
-                    {q.question_banks.length > 0
-                      ? q.question_banks.map((b) => b.name).join(", ")
-                      : "None"}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+          />
+        </>
       )}
     </div>
   );
