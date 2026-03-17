@@ -8,12 +8,20 @@ import {
   deleteBank,
   type AdminQuestionBank,
 } from "./adminApi";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 10;
 
 export function QuestionBanks() {
   const navigate = useNavigate();
   const [banks, setBanks] = useState<AdminQuestionBank[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(banks.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = banks.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // inline create
   const [showCreate, setShowCreate] = useState(false);
@@ -150,95 +158,104 @@ export function QuestionBanks() {
           No question banks yet.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-700">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-800 text-slate-300 uppercase text-xs tracking-wider">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Questions</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-700">
-              {banks.map((b) => (
-                <tr
-                  key={b.id}
-                  className="hover:bg-slate-800/50 transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium text-slate-100">
-                    {editId === b.id ? (
-                      <div className="flex items-center gap-2">
-                        <input
-                          autoFocus
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && handleUpdate(b.id)
-                          }
-                          className="flex-1 rounded border border-slate-600 bg-slate-700 px-2 py-1 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                        />
+        <>
+          <div className="overflow-x-auto rounded-lg border border-slate-700">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-800 text-slate-300 uppercase text-xs tracking-wider">
+                <tr>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Questions</th>
+                  <th className="px-4 py-3">Created</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-700">
+                {paged.map((b) => (
+                  <tr
+                    key={b.id}
+                    className="hover:bg-slate-800/50 transition-colors"
+                  >
+                    <td className="px-4 py-3 font-medium text-slate-100">
+                      {editId === b.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            autoFocus
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            onKeyDown={(e) =>
+                              e.key === "Enter" && handleUpdate(b.id)
+                            }
+                            className="flex-1 rounded border border-slate-600 bg-slate-700 px-2 py-1 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                          />
+                          <button
+                            disabled={saving}
+                            onClick={() => handleUpdate(b.id)}
+                            className="text-green-400 hover:text-green-300"
+                            aria-label="Save"
+                          >
+                            {saving ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Check className="h-4 w-4" />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => setEditId(null)}
+                            className="text-slate-400 hover:text-slate-200"
+                            aria-label="Cancel edit"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
                         <button
-                          disabled={saving}
-                          onClick={() => handleUpdate(b.id)}
-                          className="text-green-400 hover:text-green-300"
-                          aria-label="Save"
+                          onClick={() => navigate(`/admin/banks/${b.id}`)}
+                          className="text-amber-300 hover:underline"
                         >
-                          {saving ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Check className="h-4 w-4" />
-                          )}
+                          {b.name}
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-slate-300">
+                      {b.question_count}
+                    </td>
+                    <td className="px-4 py-3 text-slate-400">
+                      {new Date(b.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => {
+                            setEditId(b.id);
+                            setEditName(b.name);
+                          }}
+                          className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
+                          aria-label={`Edit ${b.name}`}
+                        >
+                          <Pencil className="h-4 w-4" />
                         </button>
                         <button
-                          onClick={() => setEditId(null)}
-                          className="text-slate-400 hover:text-slate-200"
-                          aria-label="Cancel edit"
+                          onClick={() => handleDelete(b)}
+                          className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
+                          aria-label={`Delete ${b.name}`}
                         >
-                          <X className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
-                    ) : (
-                      <button
-                        onClick={() => navigate(`/admin/banks/${b.id}`)}
-                        className="text-amber-300 hover:underline"
-                      >
-                        {b.name}
-                      </button>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-slate-300">
-                    {b.question_count}
-                  </td>
-                  <td className="px-4 py-3 text-slate-400">
-                    {new Date(b.created_at).toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => {
-                          setEditId(b.id);
-                          setEditName(b.name);
-                        }}
-                        className="rounded p-1.5 text-slate-400 hover:bg-slate-700 hover:text-amber-300 transition-colors"
-                        aria-label={`Edit ${b.name}`}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(b)}
-                        className="rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
-                        aria-label={`Delete ${b.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={banks.length}
+            pageSize={PAGE_SIZE}
+          />
+        </>
       )}
     </div>
   );
