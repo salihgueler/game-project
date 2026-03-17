@@ -10,6 +10,9 @@ import {
   type AdminQuestionBank,
   type AdminQuestion,
 } from "./adminApi";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 15;
 
 export function BankDetail() {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +30,14 @@ export function BankDetail() {
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [loadingAll, setLoadingAll] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(assigned.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = assigned.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   const fetchData = async () => {
     try {
@@ -217,38 +228,47 @@ export function BankDetail() {
           No questions assigned to this bank yet.
         </p>
       ) : (
-        <div className="rounded-lg border border-slate-700 divide-y divide-slate-700">
-          {assigned.map((q) => (
-            <div
-              key={q.id}
-              className="flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 transition-colors"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-slate-100">
-                    #{q.question_number}
-                  </span>
-                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
-                    {q.category}
-                  </span>
-                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
-                    {q.difficulty}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-400 mt-1 line-clamp-1">
-                  {q.description}
-                </p>
-              </div>
-              <button
-                onClick={() => handleRemove(q.id)}
-                className="shrink-0 rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
-                aria-label={`Remove question #${q.question_number}`}
+        <>
+          <div className="rounded-lg border border-slate-700 divide-y divide-slate-700">
+            {paged.map((q) => (
+              <div
+                key={q.id}
+                className="flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 transition-colors"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          ))}
-        </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="font-medium text-slate-100">
+                      #{q.question_number}
+                    </span>
+                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
+                      {q.category}
+                    </span>
+                    <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
+                      {q.difficulty}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                    {q.description}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleRemove(q.id)}
+                  className="shrink-0 rounded p-1.5 text-slate-400 hover:bg-red-900/40 hover:text-red-400 transition-colors"
+                  aria-label={`Remove question #${q.question_number}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={assigned.length}
+            pageSize={PAGE_SIZE}
+          />
+        </>
       )}
     </div>
   );
