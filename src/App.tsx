@@ -14,6 +14,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { CreateEvent } from "@/components/admin/CreateEvent";
 import { EditEvent } from "@/components/admin/EditEvent";
+import { QuestionBanks } from "@/components/admin/QuestionBanks";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./App.css";
@@ -67,6 +68,7 @@ function AppRoutes() {
         <Route index element={<AdminDashboard />} />
         <Route path="events/new" element={<CreateEvent />} />
         <Route path="events/:id/edit" element={<EditEvent />} />
+        <Route path="banks" element={<QuestionBanks />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
