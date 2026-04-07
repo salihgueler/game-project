@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Loader2, Check } from "lucide-react";
 import {
@@ -31,6 +31,22 @@ export function BankDetail() {
   const [loadingAll, setLoadingAll] = useState(false);
   const [saving, setSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [addLanguageFilter, setAddLanguageFilter] = useState("");
+
+  const addLanguages = useMemo(() => {
+    const langs = new Set<string>();
+    for (const q of unassigned) {
+      if (q.code_programming_language) langs.add(q.code_programming_language);
+    }
+    return Array.from(langs).sort();
+  }, [unassigned]);
+
+  const filteredUnassigned = useMemo(() => {
+    if (!addLanguageFilter) return unassigned;
+    return unassigned.filter(
+      (q) => q.code_programming_language === addLanguageFilter,
+    );
+  }, [unassigned, addLanguageFilter]);
 
   const totalPages = Math.max(1, Math.ceil(assigned.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -162,20 +178,39 @@ export function BankDetail() {
             {!loadingAll && unassigned.length > 0 && (
               <button
                 onClick={() => {
-                  if (selectedIds.size === unassigned.length) {
+                  if (selectedIds.size === filteredUnassigned.length) {
                     setSelectedIds(new Set());
                   } else {
-                    setSelectedIds(new Set(unassigned.map((q) => q.id)));
+                    setSelectedIds(
+                      new Set(filteredUnassigned.map((q) => q.id)),
+                    );
                   }
                 }}
                 className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
               >
-                {selectedIds.size === unassigned.length
+                {selectedIds.size === filteredUnassigned.length
                   ? "Deselect All"
                   : "Select All"}
               </button>
             )}
           </div>
+          {!loadingAll && addLanguages.length > 0 && (
+            <div className="mb-3">
+              <select
+                value={addLanguageFilter}
+                onChange={(e) => setAddLanguageFilter(e.target.value)}
+                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                aria-label="Filter by language"
+              >
+                <option value="">All Languages</option>
+                {addLanguages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {lang}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {loadingAll ? (
             <div className="flex items-center gap-2 py-4 text-slate-400">
               <Loader2 className="h-5 w-5 animate-spin" /> Loading…
@@ -184,9 +219,13 @@ export function BankDetail() {
             <p className="text-slate-500 text-sm py-2">
               All questions are already assigned to this bank.
             </p>
+          ) : filteredUnassigned.length === 0 ? (
+            <p className="text-slate-500 text-sm py-2">
+              No questions match the selected filter.
+            </p>
           ) : (
             <div className="max-h-64 overflow-y-auto divide-y divide-slate-700">
-              {unassigned.map((q) => (
+              {filteredUnassigned.map((q) => (
                 <label
                   key={q.id}
                   className="flex items-start gap-3 px-2 py-2 hover:bg-slate-800/50 cursor-pointer transition-colors"
@@ -217,6 +256,7 @@ export function BankDetail() {
               onClick={() => {
                 setShowAdd(false);
                 setSelectedIds(new Set());
+                setAddLanguageFilter("");
               }}
               className="rounded-md px-3 py-1.5 text-sm text-slate-300 hover:text-slate-100 transition-colors"
             >
