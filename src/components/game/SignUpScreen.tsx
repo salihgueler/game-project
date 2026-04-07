@@ -21,20 +21,6 @@ interface SignUpScreenProps {
 
 const AVATARS = ["👻", "👾", "♟️", "😀", "🦄", "🐱", "🏴‍☠️", "🤖", "🦊", "🐸"];
 
-const DIFFICULTIES = [
-  {
-    value: "easy",
-    label: "Easy",
-    description: "Relaxed pace, simpler questions",
-  },
-  {
-    value: "medium",
-    label: "Normal",
-    description: "Balanced challenge (default)",
-  },
-  { value: "hard", label: "Hard", description: "Fast pace, complex questions" },
-] as const;
-
 // Simple profanity filter
 const BLOCKED_WORDS = ["badword1", "badword2"]; // Add actual words as needed
 
@@ -46,8 +32,6 @@ function containsProfanity(text: string): boolean {
 export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const [username, setUsername] = useState("");
   const [accessCode, setAccessCode] = useState("");
-  const [difficulty, setDifficulty] =
-    useState<PlayerSettings["difficulty"]>("medium");
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -89,13 +73,13 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
         name: username.trim(),
         avatar,
         preferred_coding_language: "python",
-        difficulty: mapDifficultyToBackend(difficulty),
+        difficulty: mapDifficultyToBackend("medium"),
       });
 
       onPlay({
         username: username.trim(),
         language: "python",
-        difficulty,
+        difficulty: "medium",
         avatar,
         playerId: player.id,
         eventId: eventData.event_id,
@@ -184,28 +168,6 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
 
                 {error && <p className="text-red-700 text-sm mt-1">{error}</p>}
 
-                {/* Difficulty */}
-                <div>
-                  <label className="block text-slate-900 font-medium mb-2">
-                    Difficulty:
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {DIFFICULTIES.map((diff) => (
-                      <button
-                        key={diff.value}
-                        onClick={() => setDifficulty(diff.value)}
-                        className={`px-4 py-2 rounded-lg border-2 font-medium transition-all ${
-                          difficulty === diff.value
-                            ? "bg-slate-900 border-slate-700 text-white"
-                            : "bg-amber-200 border-amber-500 text-slate-800 hover:bg-amber-100"
-                        }`}
-                      >
-                        {diff.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
                 {/* Avatar Selection */}
                 <div>
                   <label className="block text-slate-900 font-medium mb-2">
@@ -274,32 +236,11 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-slate-800 text-sm mb-4">
+                <p className="text-slate-800 text-sm">
                   The game will begin when you click on PLAY button. This is a
                   timed quest – the quicker you complete it the more points you
                   will get. Good luck.
                 </p>
-                <div className="space-y-3">
-                  <p className="text-slate-900 font-medium text-sm">
-                    Difficulty Levels:
-                  </p>
-                  <ul className="space-y-2 text-sm">
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">Easy:</span>{" "}
-                      Relaxed pace, simpler questions, more hints available
-                    </li>
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">
-                        Normal:
-                      </span>{" "}
-                      Balanced challenge with moderate time limits
-                    </li>
-                    <li className="text-slate-700">
-                      <span className="font-medium text-slate-900">Hard:</span>{" "}
-                      Fast pace, complex questions, fewer hints
-                    </li>
-                  </ul>
-                </div>
               </CardContent>
             </Card>
 
