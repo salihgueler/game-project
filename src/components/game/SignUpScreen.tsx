@@ -21,12 +21,6 @@ interface SignUpScreenProps {
 
 const AVATARS = ["👻", "👾", "♟️", "😀", "🦄", "🐱", "🏴‍☠️", "🤖", "🦊", "🐸"];
 
-const LANGUAGES = [
-  { value: "java", label: "Java" },
-  { value: "typescript", label: "TypeScript" },
-  { value: "python", label: "Python" },
-] as const;
-
 const DIFFICULTIES = [
   {
     value: "easy",
@@ -52,7 +46,6 @@ function containsProfanity(text: string): boolean {
 export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const [username, setUsername] = useState("");
   const [accessCode, setAccessCode] = useState("");
-  const [language, setLanguage] = useState<PlayerSettings["language"]>("java");
   const [difficulty, setDifficulty] =
     useState<PlayerSettings["difficulty"]>("medium");
   const [avatar, setAvatar] = useState(AVATARS[0]);
@@ -95,13 +88,13 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
       const player = await createPlayer({
         name: username.trim(),
         avatar,
-        preferred_coding_language: language,
+        preferred_coding_language: "python",
         difficulty: mapDifficultyToBackend(difficulty),
       });
 
       onPlay({
         username: username.trim(),
-        language,
+        language: "python",
         difficulty,
         avatar,
         playerId: player.id,
@@ -190,28 +183,6 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                 </div>
 
                 {error && <p className="text-red-700 text-sm mt-1">{error}</p>}
-
-                {/* Programming Language */}
-                <div>
-                  <label className="block text-slate-900 font-medium mb-2">
-                    Preferred programming language:
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {LANGUAGES.map((lang) => (
-                      <button
-                        key={lang.value}
-                        onClick={() => setLanguage(lang.value)}
-                        className={`px-4 py-2 rounded-lg border-2 font-medium transition-all ${
-                          language === lang.value
-                            ? "bg-slate-900 border-slate-700 text-white"
-                            : "bg-amber-200 border-amber-500 text-slate-800 hover:bg-amber-100"
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
 
                 {/* Difficulty */}
                 <div>
