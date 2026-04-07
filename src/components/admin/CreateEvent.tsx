@@ -12,6 +12,7 @@ import {
   createBank,
   createEvent,
   listQuestions,
+  listBanks,
   assignQuestions,
   type AdminQuestion,
   type AdminQuestionBank,
@@ -48,6 +49,10 @@ export function CreateEvent() {
 
   // Step 2
   const [bank, setBank] = useState<AdminQuestionBank | null>(null);
+  const [bankMode, setBankMode] = useState<"new" | "existing">("new");
+  const [existingBanks, setExistingBanks] = useState<AdminQuestionBank[]>([]);
+  const [selectedBankId, setSelectedBankId] = useState<number>(0);
+  const [loadingBanks, setLoadingBanks] = useState(false);
 
   // Step 3
   const [allQuestions, setAllQuestions] = useState<AdminQuestion[]>([]);
@@ -59,6 +64,31 @@ export function CreateEvent() {
   const [codeCopied, setCodeCopied] = useState(false);
 
   const canAdvanceStep1 = form.name.trim() !== "" && form.theme.trim() !== "";
+
+  // Fetch existing banks when moving to step 2
+  const goToStep2 = async () => {
+    setStep(2);
+    setLoadingBanks(true);
+    try {
+      const banks = await listBanks();
+      setExistingBanks(banks);
+      if (banks.length > 0 && selectedBankId === 0) {
+        setSelectedBankId(banks[0].id);
+      }
+    } catch {
+      // non-critical, user can still create a new bank
+    } finally {
+      setLoadingBanks(false);
+    }
+  };
+
+  // Step 2: use existing bank
+  const handleUseExistingBank = async () => {
+    const chosen = existingBanks.find((b) => b.id === selectedBankId);
+    if (!chosen) return;
+    setBank(chosen);
+    setStep(4);
+  };
 
   // Step 2: create bank
   const handleCreateBank = async () => {
@@ -236,7 +266,7 @@ export function CreateEvent() {
             </button>
             <button
               disabled={!canAdvanceStep1}
-              onClick={() => setStep(2)}
+              onClick={goToStep2}
               className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next <ArrowRight className="h-4 w-4" />
@@ -245,17 +275,74 @@ export function CreateEvent() {
         </div>
       )}
 
-      {/* ---- Step 2: Create Question Bank ---- */}
+      {/* ---- Step 2: Question Bank ---- */}
       {step === 2 && (
         <div className="space-y-5">
           <h2 className="text-xl font-bold text-amber-100">Question Bank</h2>
-          <p className="text-slate-300 text-sm">
-            A new question bank named{" "}
-            <span className="font-semibold text-amber-300">
-              &quot;{form.name.trim()}&quot;
-            </span>{" "}
-            will be created for this event.
-          </p>
+
+          <div className="flex gap-3">
+            <button
+              onClick={() => setBankMode("new")}
+              className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                bankMode === "new"
+                  ? "bg-amber-600 text-white"
+                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+              }`}
+            >
+              Create New Bank
+            </button>
+            <button
+              onClick={() => setBankMode("existing")}
+              disabled={loadingBanks}
+              className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                bankMode === "existing"
+                  ? "bg-amber-600 text-white"
+                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+              } disabled:opacity-40`}
+            >
+              Use Existing Bank
+            </button>
+          </div>
+
+          {bankMode === "new" ? (
+            <p className="text-slate-300 text-sm">
+              A new question bank named{" "}
+              <span className="font-semibold text-amber-300">
+                &quot;{form.name.trim()}&quot;
+              </span>{" "}
+              will be created for this event.
+            </p>
+          ) : loadingBanks ? (
+            <div className="flex items-center gap-2 py-4 text-slate-400">
+              <Loader2 className="h-5 w-5 animate-spin" /> Loading banks…
+            </div>
+          ) : existingBanks.length === 0 ? (
+            <p className="text-slate-400 text-sm">
+              No existing banks found. Create a new one instead.
+            </p>
+          ) : (
+            <div>
+              <label
+                htmlFor="existing-bank"
+                className="block text-sm font-medium text-slate-300 mb-1"
+              >
+                Select a Question Bank
+              </label>
+              <select
+                id="existing-bank"
+                value={selectedBankId}
+                onChange={(e) => setSelectedBankId(Number(e.target.value))}
+                className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+              >
+                {existingBanks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.question_count} questions)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="flex justify-between pt-2">
             <button
               onClick={() => setStep(1)}
@@ -263,19 +350,29 @@ export function CreateEvent() {
             >
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
-            <button
-              disabled={saving}
-              onClick={handleCreateBank}
-              className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 transition-colors"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  Create Bank & Continue <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </button>
+            {bankMode === "new" ? (
+              <button
+                disabled={saving}
+                onClick={handleCreateBank}
+                className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 transition-colors"
+              >
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    Create Bank & Continue <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                disabled={selectedBankId === 0 || existingBanks.length === 0}
+                onClick={handleUseExistingBank}
+                className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-40 transition-colors"
+              >
+                Use Bank & Continue <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       )}
