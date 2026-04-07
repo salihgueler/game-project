@@ -115,9 +115,18 @@ export function Questions() {
   const [searchText, setSearchText] = useState("");
   const [filterCategory, setFilterCategory] = useState<Category | "">("");
   const [filterDifficulty, setFilterDifficulty] = useState<Difficulty | "">("");
+  const [filterLanguage, setFilterLanguage] = useState("");
 
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
+
+  const languages = useMemo(() => {
+    const langs = new Set<string>();
+    for (const q of questions) {
+      if (q.code_programming_language) langs.add(q.code_programming_language);
+    }
+    return Array.from(langs).sort();
+  }, [questions]);
 
   const filtered = useMemo(() => {
     let result = questions;
@@ -133,8 +142,13 @@ export function Questions() {
     if (filterDifficulty) {
       result = result.filter((q) => q.difficulty === filterDifficulty);
     }
+    if (filterLanguage) {
+      result = result.filter(
+        (q) => q.code_programming_language === filterLanguage,
+      );
+    }
     return result;
-  }, [questions, searchText, filterCategory, filterDifficulty]);
+  }, [questions, searchText, filterCategory, filterDifficulty, filterLanguage]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -146,7 +160,7 @@ export function Questions() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchText, filterCategory, filterDifficulty]);
+  }, [searchText, filterCategory, filterDifficulty, filterLanguage]);
 
   const fetchQuestions = async () => {
     try {
@@ -296,6 +310,21 @@ export function Questions() {
               </option>
             ))}
           </select>
+          {languages.length > 0 && (
+            <select
+              value={filterLanguage}
+              onChange={(e) => setFilterLanguage(e.target.value)}
+              className="rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+              aria-label="Filter by language"
+            >
+              <option value="">All Languages</option>
+              {languages.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
 
