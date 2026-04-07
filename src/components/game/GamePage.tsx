@@ -113,6 +113,37 @@ export function GamePage({
   const [gameStartError, setGameStartError] = useState<string | null>(null);
   const [gameStartTime] = useState(() => restored?.gameStartTime ?? Date.now());
 
+  // Countdown timer (15 minutes = 900 seconds)
+  const GAME_DURATION_MS = 15 * 60 * 1000;
+  const [timeExpired, setTimeExpired] = useState(false);
+  const [timeLeftSeconds, setTimeLeftSeconds] = useState(() => {
+    const elapsed = Date.now() - (restored?.gameStartTime ?? Date.now());
+    return Math.max(0, Math.ceil((GAME_DURATION_MS - elapsed) / 1000));
+  });
+
+  useEffect(() => {
+    if (gameComplete || timeExpired) return;
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - gameStartTime;
+      const remaining = Math.max(
+        0,
+        Math.ceil((GAME_DURATION_MS - elapsed) / 1000),
+      );
+      setTimeLeftSeconds(remaining);
+      if (remaining <= 0) {
+        setTimeExpired(true);
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [gameStartTime, gameComplete, timeExpired, GAME_DURATION_MS]);
+
+  const formatTime = (totalSeconds: number): string => {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
   // Skip Question button visibility driven by backend config
   const [enableSkipQuestion, setEnableSkipQuestion] = useState(false);
 
@@ -299,10 +330,9 @@ export function GamePage({
     player: {
       name: playerSettings?.username || "Player",
       avatar: playerSettings?.avatar || "🏴‍☠️",
-      level: 1,
       score: score,
       streak: streak,
-      timeRemaining: "15:00",
+      timeRemaining: formatTime(timeLeftSeconds),
     },
     gameInfo: {
       objective:
@@ -358,7 +388,7 @@ export function GamePage({
 
   // Submit score to leaderboard and end game via API when game completes
   useEffect(() => {
-    if (gameComplete && score > 0) {
+    if ((gameComplete || timeExpired) && score > 0) {
       addScore({
         username: gameData.player.name,
         avatar: gameData.player.avatar,
@@ -380,7 +410,7 @@ export function GamePage({
       clearSession();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameComplete]);
+  }, [gameComplete, timeExpired]);
 
   const handleCorrectAnswer = (
     difficulty: "easy" | "medium" | "hard",
@@ -839,9 +869,6 @@ export function GamePage({
                           <p className="text-slate-900 font-bold">
                             {gameData.player.name}
                           </p>
-                          <p className="text-slate-700 text-sm">
-                            Level {gameData.player.level}
-                          </p>
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
@@ -899,7 +926,7 @@ export function GamePage({
         />
       )}
 
-      {gameComplete && (
+      {(gameComplete || timeExpired) && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 rounded-3xl p-1 shadow-2xl shadow-amber-500/30">
             <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-[22px] p-8 max-w-lg w-full text-center">
@@ -907,10 +934,12 @@ export function GamePage({
                 <Trophy className="w-14 h-14 text-white drop-shadow-lg" />
               </div>
               <h2 className="text-4xl font-bold text-white mb-3 drop-shadow-lg">
-                Victory!
+                {timeExpired && !gameComplete ? "Time's Up!" : "Victory!"}
               </h2>
               <p className="text-white/90 text-lg mb-6">
-                You've conquered the quest and claimed the treasure!
+                {timeExpired && !gameComplete
+                  ? "The quest has ended. Here's how you did!"
+                  : "You've conquered the quest and claimed the treasure!"}
               </p>
               <div className="bg-white/20 rounded-xl p-4 mb-6">
                 <p className="text-white/80 text-sm">Final Score</p>
