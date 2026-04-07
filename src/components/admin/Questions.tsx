@@ -575,6 +575,11 @@ export function Questions() {
                     <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs text-slate-300">
                       {q.difficulty}
                     </span>
+                    {q.code_programming_language && (
+                      <span className="rounded bg-indigo-900/50 px-1.5 py-0.5 text-xs text-indigo-300">
+                        {q.code_programming_language}
+                      </span>
+                    )}
                     <span className="text-sm text-slate-200 truncate">
                       {q.description}
                     </span>
