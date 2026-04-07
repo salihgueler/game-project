@@ -109,6 +109,7 @@ export function GamePage({
     restored?.questionIndex ?? 0,
   );
   const [loadingQuestion, setLoadingQuestion] = useState(false);
+  const [submittingAnswer, setSubmittingAnswer] = useState(false);
   const [gameStartError, setGameStartError] = useState<string | null>(null);
   const [gameStartTime] = useState(() => restored?.gameStartTime ?? Date.now());
 
@@ -490,6 +491,8 @@ export function GamePage({
   const handleSubmitEditorAnswer = async (answer: string) => {
     if (!currentQuestion || !selectedTile) return;
 
+    setSubmittingAnswer(true);
+
     // Persist the player's answer
     setTileAnswerMap((prev) => ({ ...prev, [selectedTile.id]: answer }));
 
@@ -539,6 +542,8 @@ export function GamePage({
         setShowQuestion(false);
         setShowFailModal(true);
       }
+    } finally {
+      setSubmittingAnswer(false);
     }
   };
 
@@ -667,6 +672,7 @@ export function GamePage({
               onSubmit={handleSubmitEditorAnswer}
               onPass={handlePass}
               initialAnswer={tileAnswerMap[selectedTile.id]}
+              submitting={submittingAnswer}
             />
             {enableSkipQuestion && (
               <button

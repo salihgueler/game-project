@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Lightbulb, SkipForward, Play } from "lucide-react";
+import { Copy, Lightbulb, SkipForward, Play, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CodeEditor } from "./CodeEditor";
 import type { CodingQuestion, GeneralKnowledgeQuestion } from "./types";
@@ -10,6 +10,7 @@ interface EditorPanelProps {
   onSubmit: (answer: string) => void;
   onPass: () => void;
   initialAnswer?: string;
+  submitting?: boolean;
 }
 
 export function EditorPanel({
@@ -18,6 +19,7 @@ export function EditorPanel({
   onSubmit,
   onPass,
   initialAnswer,
+  submitting = false,
 }: EditorPanelProps) {
   const isCoding = question.type === "coding";
   const [code, setCode] = useState(
@@ -197,15 +199,19 @@ export function EditorPanel({
         {/* Submit Button */}
         <button
           onClick={handleSubmit}
-          disabled={!code.trim()}
+          disabled={!code.trim() || submitting}
           className={`w-full py-4 rounded-xl font-bold text-lg md:text-xl border-2 transition-all flex items-center justify-center gap-2 ${
-            code.trim()
+            code.trim() && !submitting
               ? "bg-slate-900 border-slate-700 text-white hover:bg-slate-800"
               : "bg-amber-300 border-amber-500 text-slate-500 cursor-not-allowed"
           }`}
         >
-          <Play className="w-5 h-5 md:w-6 md:h-6" />
-          Submit
+          {submitting ? (
+            <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin" />
+          ) : (
+            <Play className="w-5 h-5 md:w-6 md:h-6" />
+          )}
+          {submitting ? "Submitting..." : "Submit"}
         </button>
       </div>
     </div>
