@@ -155,9 +155,27 @@ export function BankDetail() {
       {/* Add Questions Panel */}
       {showAdd && (
         <div className="mb-6 rounded-lg border border-slate-700 p-4">
-          <h3 className="text-sm font-semibold text-amber-200 mb-3">
-            Select questions to add
-          </h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-amber-200">
+              Select questions to add
+            </h3>
+            {!loadingAll && unassigned.length > 0 && (
+              <button
+                onClick={() => {
+                  if (selectedIds.size === unassigned.length) {
+                    setSelectedIds(new Set());
+                  } else {
+                    setSelectedIds(new Set(unassigned.map((q) => q.id)));
+                  }
+                }}
+                className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
+              >
+                {selectedIds.size === unassigned.length
+                  ? "Deselect All"
+                  : "Select All"}
+              </button>
+            )}
+          </div>
           {loadingAll ? (
             <div className="flex items-center gap-2 py-4 text-slate-400">
               <Loader2 className="h-5 w-5 animate-spin" /> Loading…
