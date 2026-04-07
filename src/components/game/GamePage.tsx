@@ -661,7 +661,7 @@ export function GamePage({
         {/* Header */}
         <header className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+            <div className="w-12 h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
               <Compass className="w-7 h-7 text-white" />
             </div>
             <div>
@@ -728,13 +728,13 @@ export function GamePage({
                 <div className="absolute bottom-0 right-0 w-24 h-24 border-b-4 border-r-4 border-amber-500/30 rounded-br-3xl" />
 
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 m-2">
-                  <div className="bg-gradient-to-b from-emerald-400 to-green-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-green-500/30 writing-vertical tracking-wider">
+                  <div className="bg-linear-to-b from-emerald-400 to-green-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-green-500/30 writing-vertical tracking-wider">
                     START
                   </div>
                 </div>
 
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 m-2">
-                  <div className="bg-gradient-to-b from-rose-400 to-red-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-red-500/30 writing-vertical tracking-wider">
+                  <div className="bg-linear-to-b from-rose-400 to-red-600 text-white p-2 rounded-xl font-bold text-sm shadow-lg shadow-red-500/30 writing-vertical tracking-wider">
                     FINISH
                   </div>
                 </div>
@@ -757,19 +757,19 @@ export function GamePage({
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-6 bg-slate-800/80 backdrop-blur-sm px-6 py-3 rounded-full border border-slate-700">
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 shadow-md shadow-orange-500/30" />
+                    <div className="w-4 h-4 rounded-full bg-linear-to-b from-amber-400 to-orange-500 shadow-md shadow-orange-500/30" />
                     <span className="text-slate-300 text-sm font-medium">
                       Easy
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-gradient-to-b from-pink-400 to-fuchsia-600 shadow-md shadow-fuchsia-500/30" />
+                    <div className="w-4 h-4 rounded-full bg-linear-to-b from-pink-400 to-fuchsia-600 shadow-md shadow-fuchsia-500/30" />
                     <span className="text-slate-300 text-sm font-medium">
                       Medium
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-blue-500 shadow-md shadow-blue-500/30" />
+                    <div className="w-4 h-4 rounded-full bg-linear-to-b from-cyan-400 to-blue-500 shadow-md shadow-blue-500/30" />
                     <span className="text-slate-300 text-sm font-medium">
                       Hard
                     </span>
@@ -928,8 +928,8 @@ export function GamePage({
 
       {(gameComplete || timeExpired) && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 rounded-3xl p-1 shadow-2xl shadow-amber-500/30">
-            <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-[22px] p-8 max-w-lg w-full text-center">
+          <div className="bg-linear-to-br from-amber-400 via-orange-500 to-rose-500 rounded-3xl p-1 shadow-2xl shadow-amber-500/30">
+            <div className="bg-linear-to-br from-amber-400 to-orange-500 rounded-[22px] p-8 max-w-lg w-full text-center">
               <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
                 <Trophy className="w-14 h-14 text-white drop-shadow-lg" />
               </div>
