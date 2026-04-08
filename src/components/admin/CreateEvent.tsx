@@ -25,6 +25,7 @@ interface EventFormData {
   name: string;
   welcomeText: string;
   theme: string;
+  surveyLink: string;
 }
 
 const STEP_LABELS: Record<Step, string> = {
@@ -45,6 +46,7 @@ export function CreateEvent() {
     name: "",
     welcomeText: "",
     theme: "",
+    surveyLink: "",
   });
 
   // Step 2
@@ -140,6 +142,7 @@ export function CreateEvent() {
         theme: form.theme.trim(),
         question_bank_id: bank.id,
         custom_welcome_text: form.welcomeText.trim() || undefined,
+        survey_link: form.surveyLink.trim() || undefined,
       });
       setCreatedEvent(ev);
     } catch (err) {
@@ -255,6 +258,21 @@ export function CreateEvent() {
               rows={3}
               className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
               placeholder="Optional welcome message for players"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="event-survey-link"
+              className="block text-sm font-medium text-slate-300 mb-1"
+            >
+              Survey Link
+            </label>
+            <input
+              id="event-survey-link"
+              value={form.surveyLink}
+              onChange={(e) => setForm({ ...form, surveyLink: e.target.value })}
+              className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+              placeholder="https://example.com/survey (shown as QR code to players)"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
@@ -470,6 +488,10 @@ export function CreateEvent() {
             <dt className="text-slate-400">Welcome Text</dt>
             <dd className="text-slate-100">
               {form.welcomeText || <span className="text-slate-500">—</span>}
+            </dd>
+            <dt className="text-slate-400">Survey Link</dt>
+            <dd className="text-slate-100">
+              {form.surveyLink || <span className="text-slate-500">—</span>}
             </dd>
             <dt className="text-slate-400">Question Bank</dt>
             <dd className="text-slate-100">{bank?.name}</dd>

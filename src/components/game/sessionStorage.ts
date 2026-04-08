@@ -25,6 +25,8 @@ export interface GameSession {
   tileQuestionMap: Record<string, number>;
   /** Maps tile IDs to the player's submitted answer */
   tileAnswerMap: Record<string, string>;
+  /** Survey link from the event, displayed as a QR code */
+  surveyLink: string | null;
 }
 
 export function saveSession(session: Partial<GameSession>): void {

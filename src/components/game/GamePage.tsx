@@ -43,6 +43,7 @@ import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
 // ENABLE_SKIP_QUESTION is now driven by the backend config (auto_pass_all_questions)
 import { loadSession, saveSession, clearSession } from "./sessionStorage";
 import { FontSizeSelector } from "./FontSizeSelector";
+import { QRCodeSVG } from "qrcode.react";
 
 const defaultBoardConfig: BoardConfig = {
   columns: 7,
@@ -99,6 +100,9 @@ export function GamePage({
   const [score, setScore] = useState(restored?.score ?? 0);
   const [streak, setStreak] = useState(restored?.streak ?? 0);
   const [leaderboardRefreshKey, setLeaderboardRefreshKey] = useState(0);
+
+  // Survey link from event
+  const surveyLink = playerSettings?.surveyLink ?? restored?.surveyLink ?? null;
 
   // Backend game state
   const [gameId, setGameId] = useState<number | null>(restored?.gameId ?? null);
@@ -949,16 +953,16 @@ export function GamePage({
                 </p>
               </div>
               <div className="flex gap-4 justify-center mb-6">
-                <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
-                  <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center">
-                    <span className="text-slate-400 text-xs text-center px-2">
-                      Survey QR Code
-                    </span>
+                {surveyLink && (
+                  <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
+                    <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center p-1">
+                      <QRCodeSVG value={surveyLink} size={104} />
+                    </div>
+                    <p className="text-white/90 text-sm font-medium">
+                      Take the Survey
+                    </p>
                   </div>
-                  <p className="text-white/90 text-sm font-medium">
-                    Take the Survey
-                  </p>
-                </div>
+                )}
                 <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
                   <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center">
                     <span className="text-slate-400 text-xs text-center px-2">

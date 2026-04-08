@@ -12,6 +12,7 @@ export interface PlayerSettings {
   avatar: string;
   playerId: number;
   eventId: number;
+  surveyLink: string | null;
 }
 
 interface SignUpScreenProps {
@@ -83,6 +84,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
         avatar,
         playerId: player.id,
         eventId: eventData.event_id,
+        surveyLink: eventData.survey_link ?? null,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");

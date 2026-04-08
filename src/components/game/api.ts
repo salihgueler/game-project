@@ -42,6 +42,7 @@ export interface JoinEventResponse {
   theme: string;
   custom_welcome_text: string | null;
   question_bank_name: string | null;
+  survey_link: string | null;
 }
 
 export async function joinEvent(

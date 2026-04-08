@@ -20,6 +20,7 @@ export function EditEvent() {
   const [name, setName] = useState("");
   const [theme, setTheme] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
+  const [surveyLink, setSurveyLink] = useState("");
   const [bankId, setBankId] = useState<number>(0);
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export function EditEvent() {
         setName(ev.name);
         setTheme(ev.theme);
         setWelcomeText(ev.custom_welcome_text ?? "");
+        setSurveyLink(ev.survey_link ?? "");
         setBankId(ev.question_bank_id);
         setBanks(allBanks);
       } catch (err) {
@@ -52,6 +54,7 @@ export function EditEvent() {
         theme: theme.trim(),
         custom_welcome_text: welcomeText.trim() || undefined,
         question_bank_id: bankId,
+        survey_link: surveyLink.trim() || undefined,
       });
       navigate("/admin");
     } catch (err) {
@@ -127,6 +130,22 @@ export function EditEvent() {
           onChange={(e) => setWelcomeText(e.target.value)}
           rows={3}
           className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="edit-survey-link"
+          className="block text-sm font-medium text-slate-300 mb-1"
+        >
+          Survey Link
+        </label>
+        <input
+          id="edit-survey-link"
+          value={surveyLink}
+          onChange={(e) => setSurveyLink(e.target.value)}
+          className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+          placeholder="https://example.com/survey (shown as QR code to players)"
         />
       </div>
 

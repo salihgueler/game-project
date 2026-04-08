@@ -34,7 +34,11 @@ function AppRoutes() {
 
   const handlePlay = (settings: PlayerSettings) => {
     setPlayerSettings(settings);
-    saveSession({ screen: "game", playerSettings: settings });
+    saveSession({
+      screen: "game",
+      playerSettings: settings,
+      surveyLink: settings.surveyLink,
+    });
     navigate("/game");
   };
 

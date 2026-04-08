@@ -54,6 +54,7 @@ export interface AdminEvent {
   question_bank_name: string | null;
   theme: string;
   custom_welcome_text: string | null;
+  survey_link: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -124,6 +125,7 @@ export interface CreateEventPayload {
   theme: string;
   question_bank_id: number;
   custom_welcome_text?: string;
+  survey_link?: string;
 }
 
 export async function createEvent(
@@ -141,6 +143,7 @@ export interface UpdateEventPayload {
   theme?: string;
   question_bank_id?: number;
   custom_welcome_text?: string;
+  survey_link?: string;
 }
 
 export async function updateEvent(
