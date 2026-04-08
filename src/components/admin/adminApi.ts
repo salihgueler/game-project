@@ -303,3 +303,22 @@ export async function deleteQuestion(id: number): Promise<void> {
     throw new Error(body.error ?? `Delete failed (${res.status})`);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Question Import
+// ---------------------------------------------------------------------------
+
+export interface ImportQuestionsResult {
+  imported: number;
+  errors: string[];
+}
+
+export async function importQuestions(
+  questions: CreateQuestionPayload[],
+): Promise<ImportQuestionsResult> {
+  const res = await adminFetch(`${API_BASE}/api/questions/import`, {
+    method: "POST",
+    body: JSON.stringify({ questions }),
+  });
+  return handleResponse<ImportQuestionsResult>(res);
+}

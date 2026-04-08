@@ -9,12 +9,14 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
+  Upload,
 } from "lucide-react";
 import {
   listQuestions,
   createQuestion,
   updateQuestion,
   deleteQuestion,
+  importQuestions,
   type AdminQuestion,
   type CreateQuestionPayload,
   type UpdateQuestionPayload,
@@ -196,6 +198,31 @@ export function Questions() {
     setForm(EMPTY_FORM);
   };
 
+  const [importing, setImporting] = useState(false);
+
+  const handleImportFile = async (file: File) => {
+    setImporting(true);
+    setError("");
+    try {
+      const text = await file.text();
+      const parsed: unknown = JSON.parse(text);
+      const questions = Array.isArray(parsed)
+        ? (parsed as CreateQuestionPayload[])
+        : (parsed as { questions: CreateQuestionPayload[] }).questions;
+      if (!Array.isArray(questions)) {
+        throw new Error("JSON must be an array or { questions: [...] }");
+      }
+      await importQuestions(questions);
+      await fetchQuestions();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to import questions",
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setError("");
@@ -252,12 +279,30 @@ export function Questions() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-amber-100">Questions</h2>
         {!showForm && (
-          <button
-            onClick={openCreate}
-            className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors"
-          >
-            <Plus className="h-4 w-4" /> New Question
-          </button>
+          <div className="flex items-center gap-2">
+            <label
+              className={`flex items-center gap-2 rounded-md bg-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-600 transition-colors cursor-pointer ${importing ? "opacity-40 pointer-events-none" : ""}`}
+            >
+              <Upload className="h-4 w-4" />
+              {importing ? "Importing…" : "Import JSON"}
+              <input
+                type="file"
+                accept=".json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleImportFile(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <button
+              onClick={openCreate}
+              className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 transition-colors"
+            >
+              <Plus className="h-4 w-4" /> New Question
+            </button>
+          </div>
         )}
       </div>
 
