@@ -348,3 +348,47 @@ export function convertBackendQuestion(bq: BackendQuestion): Question {
   };
   return gk;
 }
+
+// --- Badge API ---
+
+const BADGE_API_BASE = "https://look.my-badge.info";
+
+export interface BadgeResponse {
+  badge: {
+    id: number;
+    uuid: string;
+    recipient_name: string;
+    template_id: number;
+    custom_data: Record<string, string>;
+    image_path: string;
+    qr_code_path: string;
+    public_url: string;
+    created_at: string;
+  };
+  public_url: string;
+  qr_code_url: string;
+}
+
+export async function generateBadge(
+  recipientName: string,
+  score: number,
+): Promise<BadgeResponse> {
+  const res = await fetch(`${BADGE_API_BASE}/api/badges`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      template_id: 3,
+      recipient_name: recipientName,
+      custom_data: {
+        score: `Scored: ${score} points`,
+      },
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(
+      (err as { error?: string }).error ?? "Failed to generate badge",
+    );
+  }
+  return res.json() as Promise<BadgeResponse>;
+}

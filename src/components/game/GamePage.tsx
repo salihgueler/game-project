@@ -19,6 +19,7 @@ import {
   convertBackendQuestion,
   listQuestions,
   getConfig,
+  generateBadge,
   type GameStartQuestion,
 } from "./api";
 import type {
@@ -103,6 +104,10 @@ export function GamePage({
 
   // Survey link from event
   const surveyLink = playerSettings?.surveyLink ?? restored?.surveyLink ?? null;
+
+  // Badge state
+  const [badgePublicUrl, setBadgePublicUrl] = useState<string | null>(null);
+  const [badgeLoading, setBadgeLoading] = useState(false);
 
   // Backend game state
   const [gameId, setGameId] = useState<number | null>(restored?.gameId ?? null);
@@ -409,6 +414,13 @@ export function GamePage({
           (err) => console.error("Failed to end game:", err),
         );
       }
+
+      // Generate badge
+      setBadgeLoading(true);
+      generateBadge(gameData.player.name, score)
+        .then((badge) => setBadgePublicUrl(badge.public_url))
+        .catch((err) => console.error("Failed to generate badge:", err))
+        .finally(() => setBadgeLoading(false));
 
       // Clear session when game is done
       clearSession();
@@ -964,13 +976,21 @@ export function GamePage({
                   </div>
                 )}
                 <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
-                  <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center">
-                    <span className="text-slate-400 text-xs text-center px-2">
-                      Badge QR Code
-                    </span>
+                  <div className="w-28 h-28 bg-white rounded-lg flex items-center justify-center p-1">
+                    {badgeLoading ? (
+                      <span className="text-slate-400 text-xs animate-pulse">
+                        Generating…
+                      </span>
+                    ) : badgePublicUrl ? (
+                      <QRCodeSVG value={badgePublicUrl} size={104} />
+                    ) : (
+                      <span className="text-slate-400 text-xs text-center px-2">
+                        Badge unavailable
+                      </span>
+                    )}
                   </div>
                   <p className="text-white/90 text-sm font-medium">
-                    Generate a Badge
+                    Your Badge
                   </p>
                 </div>
               </div>
