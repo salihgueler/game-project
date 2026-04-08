@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Compass, HelpCircle, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LeaderboardPanel } from "./LeaderboardPanel";
-import { EventLeaderboard } from "./EventLeaderboard";
+import { WelcomeLeaderboard } from "./WelcomeLeaderboard";
 import { FontSizeSelector } from "./FontSizeSelector";
 import { loadSession } from "./sessionStorage";
 
@@ -37,15 +36,11 @@ function ScrollTextSlide({ welcomeText }: { welcomeText?: string | null }) {
   );
 }
 
-function LeaderboardSlide({ eventId }: { eventId?: number }) {
+function LeaderboardSlide() {
   return (
     <div className="h-full flex items-center justify-center p-6">
       <div className="w-full max-w-md">
-        {eventId ? (
-          <EventLeaderboard eventId={eventId} />
-        ) : (
-          <LeaderboardPanel />
-        )}
+        <WelcomeLeaderboard />
       </div>
     </div>
   );
@@ -54,8 +49,7 @@ function LeaderboardSlide({ eventId }: { eventId?: number }) {
 export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const session = loadSession();
-  const welcomeText = session?.playerSettings?.surveyLink ? null : null; // No event context yet on welcome page
-  const eventId = session?.playerSettings?.eventId;
+  const welcomeText = session?.playerSettings?.surveyLink ? null : null;
   const slideCount = 2;
 
   useEffect(() => {
@@ -78,7 +72,7 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
         {/* Header */}
         <header className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+            <div className="w-12 h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
               <Compass className="w-7 h-7 text-white" />
             </div>
             <div>
@@ -104,7 +98,7 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
               {activeSlide === 0 ? (
                 <ScrollTextSlide welcomeText={welcomeText} />
               ) : (
-                <LeaderboardSlide eventId={eventId} />
+                <LeaderboardSlide />
               )}
 
               {/* Carousel dots */}

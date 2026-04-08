@@ -1,0 +1,57 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, Compass } from "lucide-react";
+import { EventLeaderboard } from "./EventLeaderboard";
+import { FontSizeSelector } from "./FontSizeSelector";
+
+export function EventLeaderboardPage() {
+  const { eventId } = useParams<{ eventId: string }>();
+  const navigate = useNavigate();
+  const id = Number(eventId);
+
+  if (!id || isNaN(id)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <p className="text-red-400">Invalid event ID</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="min-h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: "url('/pirate-map-bg.png')" }}
+    >
+      <div className="fixed inset-0 bg-black/40 pointer-events-none" />
+
+      <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
+        <header className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+              <Compass className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold text-white">
+                Event Leaderboard
+              </h1>
+              <p className="text-slate-400 text-sm">
+                Top players for this event
+              </p>
+            </div>
+          </div>
+          <FontSizeSelector />
+        </header>
+
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-2 text-slate-300 hover:text-white mb-6 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Home
+        </button>
+
+        <div className="max-w-2xl mx-auto w-full">
+          <EventLeaderboard eventId={id} />
+        </div>
+      </div>
+    </div>
+  );
+}
