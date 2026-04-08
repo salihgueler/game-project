@@ -288,7 +288,7 @@ export function GamePage({
         }
 
         setGameId(result.game_id);
-        setQuestionQueue(distributed);
+        setQuestionQueue(shuffle(distributed));
 
         const distCoding = distributed.filter(
           (q) => categoryMap.get(String(q.question_id)) === "Coding",
