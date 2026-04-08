@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -60,6 +60,31 @@ export function CreateEvent() {
   const [allQuestions, setAllQuestions] = useState<AdminQuestion[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [languageFilter, setLanguageFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [difficultyFilter, setDifficultyFilter] = useState("");
+
+  const availableLanguages = useMemo(() => {
+    const langs = new Set<string>();
+    for (const q of allQuestions) {
+      if (q.code_programming_language) langs.add(q.code_programming_language);
+    }
+    return Array.from(langs).sort();
+  }, [allQuestions]);
+
+  const filteredQuestions = useMemo(() => {
+    let qs = allQuestions;
+    if (languageFilter) {
+      qs = qs.filter((q) => q.code_programming_language === languageFilter);
+    }
+    if (categoryFilter) {
+      qs = qs.filter((q) => q.category === categoryFilter);
+    }
+    if (difficultyFilter) {
+      qs = qs.filter((q) => q.difficulty === difficultyFilter);
+    }
+    return qs;
+  }, [allQuestions, languageFilter, categoryFilter, difficultyFilter]);
 
   // Step 4 — success
   const [createdEvent, setCreatedEvent] = useState<AdminEvent | null>(null);
@@ -398,11 +423,77 @@ export function CreateEvent() {
       {/* ---- Step 3: Assign Questions ---- */}
       {step === 3 && (
         <div className="space-y-5">
-          <h2 className="text-xl font-bold text-amber-100">Assign Questions</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-amber-100">
+              Assign Questions
+            </h2>
+            {!loadingQuestions && allQuestions.length > 0 && (
+              <button
+                onClick={() => {
+                  if (
+                    selectedIds.size === filteredQuestions.length &&
+                    filteredQuestions.length > 0
+                  ) {
+                    setSelectedIds(new Set());
+                  } else {
+                    setSelectedIds(new Set(filteredQuestions.map((q) => q.id)));
+                  }
+                }}
+                className="text-xs text-amber-400 hover:text-amber-300 transition-colors"
+              >
+                {selectedIds.size === filteredQuestions.length &&
+                filteredQuestions.length > 0
+                  ? "Deselect All"
+                  : "Select All"}
+              </button>
+            )}
+          </div>
           <p className="text-slate-400 text-sm">
             Select questions to include in the{" "}
             <span className="text-amber-300">{bank?.name}</span> bank.
           </p>
+
+          {!loadingQuestions && allQuestions.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {availableLanguages.length > 0 && (
+                <select
+                  value={languageFilter}
+                  onChange={(e) => setLanguageFilter(e.target.value)}
+                  className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                  aria-label="Filter by language"
+                >
+                  <option value="">All Languages</option>
+                  {availableLanguages.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                aria-label="Filter by category"
+              >
+                <option value="">All Categories</option>
+                <option value="Coding">Coding</option>
+                <option value="General">General</option>
+                <option value="MultipleChoice">MultipleChoice</option>
+              </select>
+              <select
+                value={difficultyFilter}
+                onChange={(e) => setDifficultyFilter(e.target.value)}
+                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                aria-label="Filter by difficulty"
+              >
+                <option value="">All Difficulties</option>
+                <option value="Easy">Easy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+          )}
 
           {loadingQuestions ? (
             <div className="flex items-center gap-2 py-8 text-slate-400">
@@ -412,9 +503,13 @@ export function CreateEvent() {
             <p className="text-slate-500 py-4">
               No questions available. You can add them later.
             </p>
+          ) : filteredQuestions.length === 0 ? (
+            <p className="text-slate-500 py-4">
+              No questions match the selected filters.
+            </p>
           ) : (
             <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-700 divide-y divide-slate-700">
-              {allQuestions.map((q) => (
+              {filteredQuestions.map((q) => (
                 <label
                   key={q.id}
                   className="flex items-start gap-3 px-4 py-3 hover:bg-slate-800/50 cursor-pointer transition-colors"
