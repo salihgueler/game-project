@@ -329,3 +329,29 @@ export async function deleteAllQuestions(): Promise<{ deleted: number }> {
   });
   return handleResponse<{ deleted: number }>(res);
 }
+
+// ---------------------------------------------------------------------------
+// Global Configuration
+// ---------------------------------------------------------------------------
+
+export interface GlobalConfigItem {
+  key: string;
+  value: string;
+  description: string | null;
+}
+
+export async function listConfig(): Promise<GlobalConfigItem[]> {
+  const res = await adminFetch(`${API_BASE}/api/config`);
+  return handleResponse<GlobalConfigItem[]>(res);
+}
+
+export async function updateConfig(
+  key: string,
+  value: string,
+): Promise<GlobalConfigItem> {
+  const res = await adminFetch(`${API_BASE}/api/config/${key}`, {
+    method: "PUT",
+    body: JSON.stringify({ value }),
+  });
+  return handleResponse<GlobalConfigItem>(res);
+}

@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { LogOut, CalendarDays, Library, FileQuestion } from "lucide-react";
+import {
+  LogOut,
+  CalendarDays,
+  Library,
+  FileQuestion,
+  Settings,
+} from "lucide-react";
 import { AdminLogin } from "./AdminLogin";
 import { isAdminAuthenticated, setAdminAuthenticated } from "./adminAuth";
 
@@ -11,6 +17,12 @@ const NAV_ITEMS = [
     to: "/admin/questions",
     label: "Questions",
     icon: FileQuestion,
+    end: false,
+  },
+  {
+    to: "/admin/config",
+    label: "Configuration",
+    icon: Settings,
     end: false,
   },
 ] as const;

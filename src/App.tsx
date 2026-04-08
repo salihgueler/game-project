@@ -17,6 +17,7 @@ import { EditEvent } from "@/components/admin/EditEvent";
 import { QuestionBanks } from "@/components/admin/QuestionBanks";
 import { BankDetail } from "@/components/admin/BankDetail";
 import { Questions } from "@/components/admin/Questions";
+import { GlobalConfig } from "@/components/admin/GlobalConfig";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./App.css";
@@ -77,6 +78,7 @@ function AppRoutes() {
         <Route path="banks" element={<QuestionBanks />} />
         <Route path="banks/:id" element={<BankDetail />} />
         <Route path="questions" element={<Questions />} />
+        <Route path="config" element={<GlobalConfig />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
