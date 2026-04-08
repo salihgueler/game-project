@@ -10,12 +10,14 @@ import {
   ChevronDown,
   ChevronUp,
   Upload,
+  AlertTriangle,
 } from "lucide-react";
 import {
   listQuestions,
   createQuestion,
   updateQuestion,
   deleteQuestion,
+  deleteAllQuestions,
   importQuestions,
   type AdminQuestion,
   type CreateQuestionPayload,
@@ -223,6 +225,24 @@ export function Questions() {
     }
   };
 
+  const handleDeleteAll = async () => {
+    if (
+      !window.confirm(
+        `Delete ALL ${questions.length} questions? This cannot be undone.`,
+      )
+    )
+      return;
+    setError("");
+    try {
+      await deleteAllQuestions();
+      setQuestions([]);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete questions",
+      );
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setError("");
@@ -280,6 +300,13 @@ export function Questions() {
         <h2 className="text-2xl font-bold text-amber-100">Questions</h2>
         {!showForm && (
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleDeleteAll}
+              disabled={questions.length === 0}
+              className="flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-40 transition-colors"
+            >
+              <AlertTriangle className="h-4 w-4" /> Delete All
+            </button>
             <label
               className={`flex items-center gap-2 rounded-md bg-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-600 transition-colors cursor-pointer ${importing ? "opacity-40 pointer-events-none" : ""}`}
             >

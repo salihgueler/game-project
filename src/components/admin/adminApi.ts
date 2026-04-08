@@ -322,3 +322,10 @@ export async function importQuestions(
   });
   return handleResponse<ImportQuestionsResult>(res);
 }
+
+export async function deleteAllQuestions(): Promise<{ deleted: number }> {
+  const res = await adminFetch(`${API_BASE}/api/questions`, {
+    method: "DELETE",
+  });
+  return handleResponse<{ deleted: number }>(res);
+}
