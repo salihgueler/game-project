@@ -220,24 +220,13 @@ export function GamePage({
           playerSettings.playerId,
         );
 
-        // Fetch coding question IDs that match the player's preferred language
-        const langQuestions = await listQuestions(playerSettings.language);
-        const langQuestionIds = new Set(langQuestions.map((q) => q.id));
-
         // Fetch all questions to build a category map
         const allQuestions = await listQuestions();
-        const categoryMap = new Map<number, string>();
-        allQuestions.forEach((q) => categoryMap.set(q.id, q.category));
+        const categoryMap = new Map<string, string>();
+        allQuestions.forEach((q) => categoryMap.set(String(q.id), q.category));
 
-        const codingQuestionIds = new Set(
-          allQuestions.filter((q) => q.category === "Coding").map((q) => q.id),
-        );
-
-        // Keep non-coding questions + coding questions that match the language
-        const filtered = result.questions.filter((q) => {
-          if (!codingQuestionIds.has(q.question_id)) return true;
-          return langQuestionIds.has(q.question_id);
-        });
+        // Use all questions from the game — no language filtering
+        const gameQuestions = result.questions;
 
         // Separate into buckets by category and shuffle each
         const shuffle = <T,>(arr: T[]): T[] => {
@@ -250,19 +239,23 @@ export function GamePage({
         };
 
         const coding = shuffle(
-          filtered.filter((q) => categoryMap.get(q.question_id) === "Coding"),
+          gameQuestions.filter(
+            (q) => categoryMap.get(String(q.question_id)) === "Coding",
+          ),
         );
         const mc = shuffle(
-          filtered.filter(
-            (q) => categoryMap.get(q.question_id) === "MultipleChoice",
+          gameQuestions.filter(
+            (q) => categoryMap.get(String(q.question_id)) === "MultipleChoice",
           ),
         );
         const gk = shuffle(
-          filtered.filter((q) => categoryMap.get(q.question_id) === "General"),
+          gameQuestions.filter(
+            (q) => categoryMap.get(String(q.question_id)) === "General",
+          ),
         );
 
         // Interleave with 40% coding, 40% MC, 20% GK distribution
-        const total = filtered.length;
+        const total = gameQuestions.length;
         const targetCoding = Math.round(total * 0.4);
         const targetMC = Math.round(total * 0.4);
         const distributed: GameStartQuestion[] = [];
@@ -270,7 +263,6 @@ export function GamePage({
           mi = 0,
           gi = 0;
 
-        // Fill target counts, then append remaining
         const pattern = [
           ...Array.from<string>({ length: targetCoding }).fill("Coding"),
           ...Array.from<string>({ length: targetMC }).fill("MC"),
@@ -278,7 +270,6 @@ export function GamePage({
             length: total - targetCoding - targetMC,
           }).fill("GK"),
         ];
-        // Shuffle the pattern so types are randomized across the board
         const shuffledPattern = shuffle(pattern);
 
         for (const type of shuffledPattern) {
@@ -299,15 +290,14 @@ export function GamePage({
         setGameId(result.game_id);
         setQuestionQueue(distributed);
 
-        // Validate 40/40/20 distribution
         const distCoding = distributed.filter(
-          (q) => categoryMap.get(q.question_id) === "Coding",
+          (q) => categoryMap.get(String(q.question_id)) === "Coding",
         ).length;
         const distMC = distributed.filter(
-          (q) => categoryMap.get(q.question_id) === "MultipleChoice",
+          (q) => categoryMap.get(String(q.question_id)) === "MultipleChoice",
         ).length;
         const distGK = distributed.filter(
-          (q) => categoryMap.get(q.question_id) === "General",
+          (q) => categoryMap.get(String(q.question_id)) === "General",
         ).length;
         const distTotal = distributed.length;
         console.info(
@@ -324,12 +314,7 @@ export function GamePage({
     };
 
     initGame();
-  }, [
-    playerSettings?.eventId,
-    playerSettings?.playerId,
-    playerSettings?.language,
-    restored?.gameId,
-  ]);
+  }, [playerSettings?.eventId, playerSettings?.playerId, restored?.gameId]);
 
   // Use player settings or defaults
   const gameData = {
