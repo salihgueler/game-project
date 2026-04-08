@@ -333,8 +333,8 @@ export function GamePage({
   // Use player settings or defaults
   const gameData = {
     banner: {
-      title: "Treasure Hunt Quest",
-      subtitle: "Navigate the mystical islands to find the hidden treasure",
+      title: "Kiro Coding Challenge",
+      subtitle: "Answer questions, collect points, and climb the leaderboard",
     },
     player: {
       name: playerSettings?.username || "Player",

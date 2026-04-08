@@ -117,7 +117,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
             </div>
             <div>
               <h1 className="text-xl md:text-2xl font-bold text-white">
-                Treasure Hunt Quest
+                Kiro Coding Challenge
               </h1>
               <p className="text-slate-400 text-sm">
                 Create your player profile
@@ -223,8 +223,9 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
               </CardHeader>
               <CardContent>
                 <p className="text-slate-800 text-sm">
-                  Welcome to Treasure Hunt Quest! Navigate through mystical
-                  islands by answering programming questions correctly.
+                  Welcome to Kiro Coding Challenge! Answer different free text,
+                  multiple choice and coding questions to collect points and
+                  join the leaderboard!
                 </p>
               </CardContent>
             </Card>

@@ -3,6 +3,7 @@ import { Compass, HelpCircle, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
 import { FontSizeSelector } from "./FontSizeSelector";
+import { loadSession } from "./sessionStorage";
 
 interface WelcomePageProps {
   onStartNewGame: () => void;
@@ -10,7 +11,11 @@ interface WelcomePageProps {
 
 const CAROUSEL_INTERVAL_MS = 6000;
 
-function ScrollTextSlide() {
+function ScrollTextSlide({ welcomeText }: { welcomeText?: string | null }) {
+  const displayText =
+    welcomeText ||
+    "Welcome to Kiro Coding Challenge! Test your skills with free text, multiple choice, and coding questions. Climb the leaderboard and prove your expertise. Good luck!";
+
   return (
     <div className="relative h-full flex items-center justify-center p-8">
       {/* Parchment / scroll background */}
@@ -21,19 +26,10 @@ function ScrollTextSlide() {
         <div className="absolute top-1/3 left-8 w-8 h-8 bg-amber-400/20 rounded-full blur-sm" />
 
         <h2 className="text-2xl font-bold text-slate-900 mb-4 relative z-10">
-          Kiro Developer Quest
+          Kiro Coding Challenge
         </h2>
         <p className="text-slate-800 text-sm leading-relaxed relative z-10">
-          <span className="font-bold">Lorem Ipsum</span> is simply dummy text of
-          the printing and typesetting industry. Lorem Ipsum has been the
-          industry's standard dummy text ever since the 1500s, when an unknown
-          printer took a galley of type and scrambled it to make a type specimen
-          book. It has survived not only five centuries, but also the leap into
-          electronic typesetting, remaining essentially unchanged. It was
-          popularised in the 1960s with the release of Letraset sheets
-          containing Lorem Ipsum passages, and more recently with desktop
-          publishing software like Aldus PageMaker including versions of Lorem
-          Ipsum.
+          {displayText}
         </p>
       </div>
     </div>
@@ -52,16 +48,15 @@ function LeaderboardSlide() {
 
 export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
   const [activeSlide, setActiveSlide] = useState(0);
-  const slides = [ScrollTextSlide, LeaderboardSlide];
+  const welcomeText = loadSession()?.playerSettings ? null : null; // No event context yet on welcome page
+  const slideCount = 2;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % slides.length);
+      setActiveSlide((prev) => (prev + 1) % slideCount);
     }, CAROUSEL_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [slides.length]);
-
-  const ActiveSlideComponent = slides[activeSlide];
+  }, []);
 
   return (
     <div
@@ -81,9 +76,8 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
             </div>
             <div>
               <h1 className="text-xl md:text-2xl font-bold text-white">
-                Treasure Hunt Quest
+                Kiro Coding Challenge
               </h1>
-              <p className="text-slate-400 text-sm">Welcome, adventurer</p>
             </div>
           </div>
           <FontSizeSelector />
@@ -100,11 +94,15 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
               <div className="absolute bottom-0 left-0 w-24 h-24 border-b-4 border-l-4 border-amber-500/30 rounded-bl-3xl" />
               <div className="absolute bottom-0 right-0 w-24 h-24 border-b-4 border-r-4 border-amber-500/30 rounded-br-3xl" />
 
-              <ActiveSlideComponent />
+              {activeSlide === 0 ? (
+                <ScrollTextSlide welcomeText={welcomeText} />
+              ) : (
+                <LeaderboardSlide />
+              )}
 
               {/* Carousel dots */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                {slides.map((_, i) => (
+                {Array.from({ length: slideCount }, (_, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveSlide(i)}
@@ -132,8 +130,9 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
               </CardHeader>
               <CardContent>
                 <p className="text-slate-800 text-sm">
-                  Welcome to Treasure Hunt Quest! Navigate through mystical
-                  islands by answering programming questions correctly.
+                  Welcome to Kiro Coding Challenge! Answer different free text,
+                  multiple choice and coding questions to collect points and
+                  join the leaderboard!
                 </p>
               </CardContent>
             </Card>
