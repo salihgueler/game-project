@@ -18,6 +18,7 @@ import { QuestionBanks } from "@/components/admin/QuestionBanks";
 import { BankDetail } from "@/components/admin/BankDetail";
 import { Questions } from "@/components/admin/Questions";
 import { GlobalConfig } from "@/components/admin/GlobalConfig";
+import { GlobalLeaderboard } from "@/components/game/GlobalLeaderboard";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./App.css";
@@ -70,6 +71,7 @@ function AppRoutes() {
           )
         }
       />
+      <Route path="/global-leaderboard" element={<GlobalLeaderboard />} />
       {/* Admin routes */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />

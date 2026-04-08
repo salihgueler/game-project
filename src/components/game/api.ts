@@ -392,3 +392,43 @@ export async function generateBadge(
   }
   return res.json() as Promise<BadgeResponse>;
 }
+
+// --- Leaderboard APIs ---
+
+export interface LeaderboardEntry {
+  player_name: string;
+  avatar: string;
+  score: number;
+  time_taken_seconds: number | null;
+  completed_at: string | null;
+}
+
+export interface GlobalLeaderboardEntry extends LeaderboardEntry {
+  event_name: string;
+}
+
+export async function fetchEventLeaderboard(
+  eventId: number,
+): Promise<LeaderboardEntry[]> {
+  const res = await fetch(`${API_BASE}/api/game/leaderboard/${eventId}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(
+      (err as { error?: string }).error ?? "Failed to fetch leaderboard",
+    );
+  }
+  return res.json();
+}
+
+export async function fetchGlobalLeaderboard(): Promise<
+  GlobalLeaderboardEntry[]
+> {
+  const res = await fetch(`${API_BASE}/api/game/leaderboard`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(
+      (err as { error?: string }).error ?? "Failed to fetch leaderboard",
+    );
+  }
+  return res.json();
+}

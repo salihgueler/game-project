@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Compass, HelpCircle, Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
+import { EventLeaderboard } from "./EventLeaderboard";
 import { FontSizeSelector } from "./FontSizeSelector";
 import { loadSession } from "./sessionStorage";
 
@@ -36,11 +37,15 @@ function ScrollTextSlide({ welcomeText }: { welcomeText?: string | null }) {
   );
 }
 
-function LeaderboardSlide() {
+function LeaderboardSlide({ eventId }: { eventId?: number }) {
   return (
     <div className="h-full flex items-center justify-center p-6">
       <div className="w-full max-w-md">
-        <LeaderboardPanel />
+        {eventId ? (
+          <EventLeaderboard eventId={eventId} />
+        ) : (
+          <LeaderboardPanel />
+        )}
       </div>
     </div>
   );
@@ -48,7 +53,9 @@ function LeaderboardSlide() {
 
 export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
   const [activeSlide, setActiveSlide] = useState(0);
-  const welcomeText = loadSession()?.playerSettings ? null : null; // No event context yet on welcome page
+  const session = loadSession();
+  const welcomeText = session?.playerSettings?.surveyLink ? null : null; // No event context yet on welcome page
+  const eventId = session?.playerSettings?.eventId;
   const slideCount = 2;
 
   useEffect(() => {
@@ -97,7 +104,7 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
               {activeSlide === 0 ? (
                 <ScrollTextSlide welcomeText={welcomeText} />
               ) : (
-                <LeaderboardSlide />
+                <LeaderboardSlide eventId={eventId} />
               )}
 
               {/* Carousel dots */}
