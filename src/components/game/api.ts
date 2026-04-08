@@ -377,7 +377,7 @@ export async function generateBadge(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      template_id: 3,
+      template_id: 4,
       recipient_name: recipientName,
       custom_data: {
         score: `Scored: ${score} points`,
