@@ -973,6 +973,14 @@ export function GamePage({
                     <p className="text-white/90 text-sm font-medium">
                       Take the Survey
                     </p>
+                    <a
+                      href={surveyLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-white/80 underline hover:text-white transition-colors"
+                    >
+                      Open in Browser
+                    </a>
                   </div>
                 )}
                 <div className="bg-white/20 rounded-xl p-4 flex flex-col items-center gap-2">
@@ -992,6 +1000,16 @@ export function GamePage({
                   <p className="text-white/90 text-sm font-medium">
                     Your Badge
                   </p>
+                  {badgePublicUrl && (
+                    <a
+                      href={badgePublicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-white/80 underline hover:text-white transition-colors"
+                    >
+                      Open in Browser
+                    </a>
+                  )}
                 </div>
               </div>
               <button
