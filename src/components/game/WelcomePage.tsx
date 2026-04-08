@@ -14,7 +14,7 @@ const CAROUSEL_INTERVAL_MS = 6000;
 function ScrollTextSlide({ welcomeText }: { welcomeText?: string | null }) {
   const displayText =
     welcomeText ||
-    "Welcome to Kiro Coding Challenge! Test your skills with free text, multiple choice, and coding questions. Climb the leaderboard and prove your expertise. Good luck!";
+    "Welcome, challengers!\n\nShow your expertise by tackling the coding challenges, multiple-choice quizzes, and technical questions about AWS, programming, and Kiro. Move up in the leaderboard and claim your spot at the top.\n\nGood luck!";
 
   return (
     <div className="relative h-full flex items-center justify-center p-8">
@@ -28,7 +28,7 @@ function ScrollTextSlide({ welcomeText }: { welcomeText?: string | null }) {
         <h2 className="text-2xl font-bold text-slate-900 mb-4 relative z-10">
           Kiro Coding Challenge
         </h2>
-        <p className="text-slate-800 text-sm leading-relaxed relative z-10">
+        <p className="text-slate-800 text-sm leading-relaxed relative z-10 whitespace-pre-line">
           {displayText}
         </p>
       </div>
@@ -120,23 +120,6 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
 
           {/* Right: Info Panels + Start Button */}
           <div className="flex-1 basis-1/2 flex flex-col gap-4">
-            {/* Game Banner */}
-            <Card className="bg-amber-400 border-amber-500">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
-                  <Compass className="w-5 h-5" />
-                  Game Banner
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-slate-800 text-sm">
-                  Welcome to Kiro Coding Challenge! Answer different free text,
-                  multiple choice and coding questions to collect points and
-                  join the leaderboard!
-                </p>
-              </CardContent>
-            </Card>
-
             {/* Information and Help */}
             <Card className="bg-amber-400 border-amber-500 flex-1">
               <CardHeader className="pb-2">
