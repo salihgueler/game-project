@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaderboardPanel } from "./LeaderboardPanel";
+import { EventLeaderboard } from "./EventLeaderboard";
 import { POINTS_BY_DIFFICULTY, addScore } from "./leaderboard";
 // ENABLE_SKIP_QUESTION is now driven by the backend config (auto_pass_all_questions)
 import { loadSession, saveSession, clearSession } from "./sessionStorage";
@@ -915,10 +916,17 @@ export function GamePage({
                     </CardContent>
                   </Card>
 
-                  <LeaderboardPanel
-                    currentUsername={gameData.player.name}
-                    refreshKey={leaderboardRefreshKey}
-                  />
+                  {playerSettings?.eventId ? (
+                    <EventLeaderboard
+                      eventId={playerSettings.eventId}
+                      key={leaderboardRefreshKey}
+                    />
+                  ) : (
+                    <LeaderboardPanel
+                      currentUsername={gameData.player.name}
+                      refreshKey={leaderboardRefreshKey}
+                    />
+                  )}
                 </>
               )}
             </div>
