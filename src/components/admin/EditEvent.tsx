@@ -21,6 +21,7 @@ export function EditEvent() {
   const [theme, setTheme] = useState("");
   const [welcomeText, setWelcomeText] = useState("");
   const [surveyLink, setSurveyLink] = useState("");
+  const [codeExpiry, setCodeExpiry] = useState("");
   const [bankId, setBankId] = useState<number>(0);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function EditEvent() {
         setTheme(ev.theme);
         setWelcomeText(ev.custom_welcome_text ?? "");
         setSurveyLink(ev.survey_link ?? "");
+        setCodeExpiry(ev.code_expiry ? ev.code_expiry.slice(0, 16) : "");
         setBankId(ev.question_bank_id);
         setBanks(allBanks);
       } catch (err) {
@@ -55,6 +57,7 @@ export function EditEvent() {
         custom_welcome_text: welcomeText.trim() || undefined,
         question_bank_id: bankId,
         survey_link: surveyLink.trim() || undefined,
+        code_expiry: codeExpiry ? new Date(codeExpiry).toISOString() : null,
       });
       navigate("/admin");
     } catch (err) {
@@ -147,6 +150,26 @@ export function EditEvent() {
           className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
           placeholder="https://example.com/survey (shown as QR code to players)"
         />
+      </div>
+
+      <div>
+        <label
+          htmlFor="edit-code-expiry"
+          className="block text-sm font-medium text-slate-300 mb-1"
+        >
+          Code Expiry
+        </label>
+        <input
+          id="edit-code-expiry"
+          type="datetime-local"
+          value={codeExpiry}
+          onChange={(e) => setCodeExpiry(e.target.value)}
+          className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+        />
+        <p className="mt-1 text-xs text-slate-400">
+          Leave empty for no expiration. After this date, the access code will
+          stop accepting new players.
+        </p>
       </div>
 
       <div>

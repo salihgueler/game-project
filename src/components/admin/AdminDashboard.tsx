@@ -85,6 +85,7 @@ export function AdminDashboard() {
                   <th className="px-4 py-3">Name</th>
                   <th className="px-4 py-3">Theme</th>
                   <th className="px-4 py-3">Access Code</th>
+                  <th className="px-4 py-3">Code Expiry</th>
                   <th className="px-4 py-3">Question Bank</th>
                   <th className="px-4 py-3">Created</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -104,6 +105,22 @@ export function AdminDashboard() {
                       <code className="rounded bg-slate-700 px-2 py-0.5 text-amber-300 text-xs font-mono">
                         {ev.access_code}
                       </code>
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {ev.code_expiry ? (
+                        new Date(ev.code_expiry) < new Date() ? (
+                          <span className="text-red-400">
+                            Expired{" "}
+                            {new Date(ev.code_expiry).toLocaleDateString()}
+                          </span>
+                        ) : (
+                          <span className="text-green-400">
+                            {new Date(ev.code_expiry).toLocaleDateString()}
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-slate-500">No expiry</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-slate-300">
                       {ev.question_bank_name ?? "\u2014"}

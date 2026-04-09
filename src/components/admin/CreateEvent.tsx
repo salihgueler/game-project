@@ -26,6 +26,7 @@ interface EventFormData {
   welcomeText: string;
   theme: string;
   surveyLink: string;
+  codeExpiry: string;
 }
 
 const STEP_LABELS: Record<Step, string> = {
@@ -47,6 +48,7 @@ export function CreateEvent() {
     welcomeText: "",
     theme: "",
     surveyLink: "",
+    codeExpiry: "",
   });
 
   // Step 2
@@ -168,6 +170,9 @@ export function CreateEvent() {
         question_bank_id: bank.id,
         custom_welcome_text: form.welcomeText.trim() || undefined,
         survey_link: form.surveyLink.trim() || undefined,
+        code_expiry: form.codeExpiry
+          ? new Date(form.codeExpiry).toISOString()
+          : undefined,
       });
       setCreatedEvent(ev);
     } catch (err) {
@@ -299,6 +304,25 @@ export function CreateEvent() {
               className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
               placeholder="https://example.com/survey (shown as QR code to players)"
             />
+          </div>
+          <div>
+            <label
+              htmlFor="event-code-expiry"
+              className="block text-sm font-medium text-slate-300 mb-1"
+            >
+              Code Expiry
+            </label>
+            <input
+              id="event-code-expiry"
+              type="datetime-local"
+              value={form.codeExpiry}
+              onChange={(e) => setForm({ ...form, codeExpiry: e.target.value })}
+              className="w-full rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+            />
+            <p className="mt-1 text-xs text-slate-400">
+              Leave empty for no expiration. After this date, the access code
+              will stop accepting new players.
+            </p>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button
@@ -587,6 +611,14 @@ export function CreateEvent() {
             <dt className="text-slate-400">Survey Link</dt>
             <dd className="text-slate-100">
               {form.surveyLink || <span className="text-slate-500">—</span>}
+            </dd>
+            <dt className="text-slate-400">Code Expiry</dt>
+            <dd className="text-slate-100">
+              {form.codeExpiry ? (
+                new Date(form.codeExpiry).toLocaleString()
+              ) : (
+                <span className="text-slate-500">No expiration</span>
+              )}
             </dd>
             <dt className="text-slate-400">Question Bank</dt>
             <dd className="text-slate-100">{bank?.name}</dd>
