@@ -49,19 +49,19 @@ export function EventLeaderboardPage() {
         </button>
 
         <div className="max-w-2xl mx-auto w-full">
-          <div className="bg-linear-to-r from-amber-500 to-orange-500 rounded-xl px-6 py-4 text-center shadow-lg mb-6">
-            <p className="text-lg md:text-xl font-bold text-white">
+          <div className="bg-amber-400 border border-amber-500 rounded-xl px-6 py-4 text-center shadow-lg mb-6">
+            <p className="text-lg md:text-xl font-bold text-slate-900">
               Join the challenge at{" "}
               <a
                 href="https://s12d.com/kiro-coding-challenge"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline"
+                className="underline text-blue-800 hover:text-blue-900"
               >
                 https://s12d.com/kiro-coding-challenge
               </a>{" "}
               with event code{" "}
-              <span className="font-mono bg-white/20 px-2 py-0.5 rounded">
+              <span className="font-mono bg-slate-900/15 px-2 py-0.5 rounded">
                 qUnyGiIX
               </span>
             </p>
