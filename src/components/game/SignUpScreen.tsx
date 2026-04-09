@@ -218,7 +218,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
               <CardHeader className="pb-2">
                 <CardTitle className="text-slate-900 text-lg flex items-center gap-2">
                   <Compass className="w-5 h-5" />
-                  Game Banner
+                  About the Challenge
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -244,6 +244,15 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                   timed quest – the quicker you complete it the more points you
                   will get. Good luck.
                 </p>
+                <a
+                  href="https://s12d.com/download-kiro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 w-full py-2.5 rounded-lg font-semibold text-sm border-2 bg-slate-900 border-slate-700 text-white hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Kiro
+                </a>
               </CardContent>
             </Card>
 
@@ -260,17 +269,6 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
               <Play className="w-6 h-6" />
               {loading ? "Joining..." : "PLAY"}
             </button>
-
-            {/* Download Kiro */}
-            <a
-              href="https://s12d.com/download-kiro"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-4 rounded-xl font-bold text-xl border-2 bg-amber-400 border-amber-500 text-slate-900 hover:bg-amber-300 transition-all flex items-center justify-center gap-2"
-            >
-              <Download className="w-6 h-6" />
-              Download Kiro
-            </a>
           </div>
         </div>
       </div>
