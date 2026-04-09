@@ -96,6 +96,19 @@ export function EventLeaderboard({ eventId }: EventLeaderboardProps) {
             ))}
           </div>
         )}
+        <p className="text-slate-700 text-xs text-center mt-3">
+          Join the challenge with{" "}
+          <a
+            href="https://s12d.com/kiro-coding-challenge"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline font-semibold text-slate-900"
+          >
+            https://s12d.com/kiro-coding-challenge
+          </a>{" "}
+          link and <span className="font-mono font-semibold">qUnyGiIX</span>{" "}
+          event code
+        </p>
       </CardContent>
     </Card>
   );
