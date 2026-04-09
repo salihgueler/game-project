@@ -6,6 +6,11 @@ import { Pagination } from "./Pagination";
 
 const PAGE_SIZE = 10;
 
+/** Parse a UTC timestamp that may lack a trailing Z. */
+function parseUtc(iso: string): Date {
+  return new Date(iso.endsWith("Z") ? iso : iso + "Z");
+}
+
 export function AdminDashboard() {
   const navigate = useNavigate();
   const [events, setEvents] = useState<AdminEvent[]>([]);
@@ -108,14 +113,14 @@ export function AdminDashboard() {
                     </td>
                     <td className="px-4 py-3 text-sm">
                       {ev.code_expiry ? (
-                        new Date(ev.code_expiry) < new Date() ? (
+                        parseUtc(ev.code_expiry) < new Date() ? (
                           <span className="text-red-400">
                             Expired{" "}
-                            {new Date(ev.code_expiry).toLocaleDateString()}
+                            {parseUtc(ev.code_expiry).toLocaleDateString()}
                           </span>
                         ) : (
                           <span className="text-green-400">
-                            {new Date(ev.code_expiry).toLocaleDateString()}
+                            {parseUtc(ev.code_expiry).toLocaleDateString()}
                           </span>
                         )
                       ) : (
