@@ -51,10 +51,6 @@ export function EventLeaderboardPage() {
         <div className="max-w-2xl mx-auto w-full">
           <div className="bg-amber-400 border border-amber-500 rounded-xl px-6 py-4 text-center shadow-lg mb-6">
             <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
-              Coding Challenge for today ends at the end of the conference
-              today. Tomorrow there will be a new challenge!
-            </p>
-            <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
               Join the challenge at{" "}
               <a
                 href="https://s12d.com/kiro-coding-challenge"
@@ -68,6 +64,13 @@ export function EventLeaderboardPage() {
               <span className="font-mono bg-slate-900/15 px-2 py-0.5 rounded">
                 qUnyGiIX
               </span>
+            </p>
+            <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
+              Coding Challenge for today ends at the end of the conference
+              today.
+            </p>
+            <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
+              Tomorrow there will be a new challenge!
             </p>
             <p className="text-lg md:text-xl font-bold text-slate-900">
               You need to have your laptop to do the challenge
