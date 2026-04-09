@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Compass, HelpCircle, Play } from "lucide-react";
+import { Compass, HelpCircle, Play, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WelcomeLeaderboard } from "./WelcomeLeaderboard";
 import { FontSizeSelector } from "./FontSizeSelector";
@@ -167,6 +167,17 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
               <Play className="w-6 h-6" />
               START NEW GAME
             </button>
+
+            {/* Download Kiro */}
+            <a
+              href="https://s12d.com/download-kiro"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-4 rounded-xl font-bold text-xl border-2 bg-slate-900 border-slate-700 text-white hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
+            >
+              <Download className="w-6 h-6" />
+              Download Kiro
+            </a>
           </div>
         </div>
       </div>

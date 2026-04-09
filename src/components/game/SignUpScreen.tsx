@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, X, HelpCircle, Compass } from "lucide-react";
+import { Play, X, HelpCircle, Compass, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { joinEvent, createPlayer } from "./api";
 import { mapDifficultyToBackend } from "./types";
@@ -260,6 +260,17 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
               <Play className="w-6 h-6" />
               {loading ? "Joining..." : "PLAY"}
             </button>
+
+            {/* Download Kiro */}
+            <a
+              href="https://s12d.com/download-kiro"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-4 rounded-xl font-bold text-xl border-2 bg-amber-400 border-amber-500 text-slate-900 hover:bg-amber-300 transition-all flex items-center justify-center gap-2"
+            >
+              <Download className="w-6 h-6" />
+              Download Kiro
+            </a>
           </div>
         </div>
       </div>
