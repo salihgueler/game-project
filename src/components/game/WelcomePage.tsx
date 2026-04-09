@@ -160,10 +160,11 @@ export function WelcomePage({ onStartNewGame }: WelcomePageProps) {
                   href="https://s12d.com/download-kiro"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 w-full py-2.5 rounded-lg font-semibold text-sm border-2 bg-slate-900 border-slate-700 text-white hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/30 hover:from-slate-800 hover:to-slate-700 transition-all"
                 >
                   <Download className="w-4 h-4" />
                   Download Kiro
+                  <img src="/kiro.svg" alt="" className="w-5 h-5" />
                 </a>
               </CardContent>
             </Card>
