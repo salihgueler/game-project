@@ -63,7 +63,7 @@ export function EventLeaderboardPage() {
                 </a>{" "}
                 with event code{" "}
                 <span className="font-mono bg-slate-900/15 px-2 py-0.5 rounded">
-                  qUnyGiIX
+                  eVb1P9S1
                 </span>
               </p>
               <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
