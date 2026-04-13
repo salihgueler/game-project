@@ -1,12 +1,19 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Compass } from "lucide-react";
 import { EventLeaderboard } from "./EventLeaderboard";
 import { FontSizeSelector } from "./FontSizeSelector";
+import type { EventLeaderboardResponse } from "./api";
 
 export function EventLeaderboardPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
   const id = Number(eventId);
+  const [accessCode, setAccessCode] = useState<string | null>(null);
+
+  const handleEventLoaded = (event: EventLeaderboardResponse["event"]) => {
+    setAccessCode(event.access_code);
+  };
 
   if (!id || isNaN(id)) {
     return (
@@ -63,7 +70,7 @@ export function EventLeaderboardPage() {
                 </a>{" "}
                 with event code{" "}
                 <span className="font-mono bg-slate-900/15 px-2 py-0.5 rounded">
-                  eVb1P9S1
+                  {accessCode ?? "…"}
                 </span>
               </p>
               <p className="text-lg md:text-xl font-bold text-slate-900 mb-2">
@@ -79,7 +86,7 @@ export function EventLeaderboardPage() {
             </div>
           </div>
           <div className="lg:w-1/2">
-            <EventLeaderboard eventId={id} />
+            <EventLeaderboard eventId={id} onEventLoaded={handleEventLoaded} />
           </div>
         </div>
       </div>

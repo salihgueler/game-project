@@ -456,9 +456,18 @@ export interface GlobalLeaderboardEntry extends LeaderboardEntry {
   event_name: string;
 }
 
+export interface EventLeaderboardResponse {
+  event: {
+    id: number;
+    name: string;
+    access_code: string;
+  };
+  leaderboard: LeaderboardEntry[];
+}
+
 export async function fetchEventLeaderboard(
   eventId: number,
-): Promise<LeaderboardEntry[]> {
+): Promise<EventLeaderboardResponse> {
   const res = await fetch(`${API_BASE}/api/game/leaderboard/${eventId}`);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));

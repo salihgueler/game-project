@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { Trophy, Medal, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchEventLeaderboard, type LeaderboardEntry } from "./api";
+import {
+  fetchEventLeaderboard,
+  type LeaderboardEntry,
+  type EventLeaderboardResponse,
+} from "./api";
 
 interface EventLeaderboardProps {
   eventId: number;
+  onEventLoaded?: (event: EventLeaderboardResponse["event"]) => void;
 }
 
 function getRankDisplay(index: number) {
@@ -25,7 +30,10 @@ function formatTime(seconds: number | null): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-export function EventLeaderboard({ eventId }: EventLeaderboardProps) {
+export function EventLeaderboard({
+  eventId,
+  onEventLoaded,
+}: EventLeaderboardProps) {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,7 +44,10 @@ export function EventLeaderboard({ eventId }: EventLeaderboardProps) {
     setError("");
     fetchEventLeaderboard(eventId)
       .then((data) => {
-        if (!cancelled) setEntries(data);
+        if (!cancelled) {
+          setEntries(data.leaderboard);
+          onEventLoaded?.(data.event);
+        }
       })
       .catch((err) => {
         if (!cancelled)
