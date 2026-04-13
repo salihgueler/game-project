@@ -390,3 +390,48 @@ export async function listAuditLogs(params?: {
   const res = await adminFetch(url);
   return handleResponse<AuditLogResponse>(res);
 }
+
+// ---------------------------------------------------------------------------
+// Admin Leaderboard
+// ---------------------------------------------------------------------------
+
+export interface AdminLeaderboardEntry {
+  game_player_id: number;
+  game_id: number;
+  player_id: number;
+  player_name: string;
+  avatar: string;
+  score: number;
+  time_taken_seconds: number | null;
+  completed_at: string | null;
+  event_id?: number;
+  event_name?: string;
+}
+
+export async function adminGlobalLeaderboard(): Promise<
+  AdminLeaderboardEntry[]
+> {
+  const res = await adminFetch(`${API_BASE}/api/admin/leaderboard/global`);
+  return handleResponse<AdminLeaderboardEntry[]>(res);
+}
+
+export async function adminEventLeaderboard(
+  eventId: number,
+): Promise<AdminLeaderboardEntry[]> {
+  const res = await adminFetch(
+    `${API_BASE}/api/admin/leaderboard/event/${eventId}`,
+  );
+  return handleResponse<AdminLeaderboardEntry[]>(res);
+}
+
+export async function removeLeaderboardEntry(
+  gamePlayerId: number,
+): Promise<{ message: string }> {
+  const res = await adminFetch(
+    `${API_BASE}/api/admin/leaderboard/entry/${gamePlayerId}`,
+    {
+      method: "DELETE",
+    },
+  );
+  return handleResponse<{ message: string }>(res);
+}

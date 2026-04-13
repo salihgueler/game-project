@@ -1,0 +1,196 @@
+import { useEffect, useState } from "react";
+import { Loader2, Trash2 } from "lucide-react";
+import {
+  listEvents,
+  adminGlobalLeaderboard,
+  adminEventLeaderboard,
+  removeLeaderboardEntry,
+  type AdminEvent,
+  type AdminLeaderboardEntry,
+} from "./adminApi";
+
+function formatTime(seconds: number | null): string {
+  if (seconds === null) return "—";
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function formatDate(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function AdminLeaderboard() {
+  const [events, setEvents] = useState<AdminEvent[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string>("global");
+  const [entries, setEntries] = useState<AdminLeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [removing, setRemoving] = useState<number | null>(null);
+
+  // Load events for the dropdown
+  useEffect(() => {
+    listEvents()
+      .then(setEvents)
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Failed to load events"),
+      );
+  }, []);
+
+  // Load leaderboard when selection changes
+  useEffect(() => {
+    const fetchLeaderboard = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        if (selectedEventId === "global") {
+          setEntries(await adminGlobalLeaderboard());
+        } else {
+          setEntries(await adminEventLeaderboard(Number(selectedEventId)));
+        }
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to load leaderboard",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLeaderboard();
+  }, [selectedEventId]);
+
+  const handleRemove = async (entry: AdminLeaderboardEntry) => {
+    const confirmed = window.confirm(
+      `Remove ${entry.player_name} (score: ${entry.score}) from the leaderboard?`,
+    );
+    if (!confirmed) return;
+
+    setRemoving(entry.game_player_id);
+    try {
+      await removeLeaderboardEntry(entry.game_player_id);
+      setEntries((prev) =>
+        prev.filter((e) => e.game_player_id !== entry.game_player_id),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to remove entry");
+    } finally {
+      setRemoving(null);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-amber-100 mb-6">Leaderboard</h2>
+
+      {/* Event selector */}
+      <div className="mb-4">
+        <select
+          value={selectedEventId}
+          onChange={(e) => setSelectedEventId(e.target.value)}
+          className="rounded-md border border-slate-600 bg-slate-700 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+          aria-label="Select event"
+        >
+          <option value="global">🌍 Global Leaderboard</option>
+          {events.map((ev) => (
+            <option key={ev.id} value={String(ev.id)}>
+              {ev.name}
+            </option>
+          ))}
+        </select>
+        {!loading && (
+          <span className="ml-3 text-xs text-slate-400">
+            {entries.length} entries
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <div
+          className="mb-4 rounded-md bg-red-900/40 border border-red-700 px-4 py-3 text-sm text-red-300"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center py-12 text-slate-400">
+          <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading leaderboard…
+        </div>
+      ) : entries.length === 0 ? (
+        <p className="text-slate-400 py-8 text-center">
+          No leaderboard entries yet.
+        </p>
+      ) : (
+        <div className="rounded-lg border border-slate-700 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-800/80 text-slate-300 text-left">
+                <th className="px-4 py-2 font-medium w-10">#</th>
+                <th className="px-4 py-2 font-medium">Player</th>
+                {selectedEventId === "global" && (
+                  <th className="px-4 py-2 font-medium">Event</th>
+                )}
+                <th className="px-4 py-2 font-medium text-right">Score</th>
+                <th className="px-4 py-2 font-medium text-right">Time</th>
+                <th className="px-4 py-2 font-medium">Completed</th>
+                <th className="px-4 py-2 font-medium w-10" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-700/50">
+              {entries.map((entry, idx) => (
+                <tr
+                  key={entry.game_player_id}
+                  className="hover:bg-slate-800/40"
+                >
+                  <td className="px-4 py-2 text-slate-500 text-xs">
+                    {idx + 1}
+                  </td>
+                  <td className="px-4 py-2">
+                    <span className="mr-2">{entry.avatar}</span>
+                    <span className="text-slate-100">{entry.player_name}</span>
+                  </td>
+                  {selectedEventId === "global" && (
+                    <td className="px-4 py-2 text-slate-400 text-xs">
+                      {entry.event_name}
+                    </td>
+                  )}
+                  <td className="px-4 py-2 text-right font-mono text-amber-300">
+                    {entry.score}
+                  </td>
+                  <td className="px-4 py-2 text-right text-slate-400 text-xs">
+                    {formatTime(entry.time_taken_seconds)}
+                  </td>
+                  <td className="px-4 py-2 text-slate-400 text-xs">
+                    {formatDate(entry.completed_at)}
+                  </td>
+                  <td className="px-4 py-2">
+                    <button
+                      onClick={() => handleRemove(entry)}
+                      disabled={removing === entry.game_player_id}
+                      className="p-1 rounded text-slate-500 hover:text-red-400 hover:bg-red-900/30 transition-colors disabled:opacity-40"
+                      title="Remove from leaderboard"
+                      aria-label={`Remove ${entry.player_name} from leaderboard`}
+                    >
+                      {removing === entry.game_player_id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

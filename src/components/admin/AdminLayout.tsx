@@ -7,6 +7,7 @@ import {
   FileQuestion,
   Settings,
   ScrollText,
+  Trophy,
 } from "lucide-react";
 import { AdminLogin } from "./AdminLogin";
 import { isAdminAuthenticated, logout } from "./adminAuth";
@@ -24,6 +25,12 @@ const NAV_ITEMS = [
     to: "/admin/config",
     label: "Configuration",
     icon: Settings,
+    end: false,
+  },
+  {
+    to: "/admin/leaderboard",
+    label: "Leaderboard",
+    icon: Trophy,
     end: false,
   },
   {

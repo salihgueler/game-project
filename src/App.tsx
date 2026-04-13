@@ -19,6 +19,7 @@ import { BankDetail } from "@/components/admin/BankDetail";
 import { Questions } from "@/components/admin/Questions";
 import { GlobalConfig } from "@/components/admin/GlobalConfig";
 import { AuditLog } from "@/components/admin/AuditLog";
+import { AdminLeaderboard } from "@/components/admin/AdminLeaderboard";
 import { GlobalLeaderboard } from "@/components/game/GlobalLeaderboard";
 import { EventLeaderboardPage } from "@/components/game/EventLeaderboardPage";
 import { useState } from "react";
@@ -87,6 +88,7 @@ function AppRoutes() {
         <Route path="banks/:id" element={<BankDetail />} />
         <Route path="questions" element={<Questions />} />
         <Route path="config" element={<GlobalConfig />} />
+        <Route path="leaderboard" element={<AdminLeaderboard />} />
         <Route path="audit" element={<AuditLog />} />
       </Route>
 
