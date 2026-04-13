@@ -11,6 +11,10 @@ const CONFIG_META: Record<string, { label: string; description: string }> = {
     label: "Auto Pass All Questions",
     description: "Automatically pass all questions (dev/debug mode)",
   },
+  require_builder_alias: {
+    label: "Require Builder Alias",
+    description: "Require a valid builder.aws.com alias as the player username",
+  },
 };
 
 const DANGEROUS_KEYS = new Set(["auto_pass_all_questions"]);

@@ -1,7 +1,16 @@
-import { useState } from "react";
-import { Play, X, HelpCircle, Compass, Download } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  Play,
+  X,
+  HelpCircle,
+  Compass,
+  Download,
+  CheckCircle,
+  XCircle,
+  Loader2,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { joinEvent, createPlayer } from "./api";
+import { joinEvent, createPlayer, validateBuilderAlias } from "./api";
 import { mapDifficultyToBackend } from "./types";
 import { FontSizeSelector } from "./FontSizeSelector";
 
@@ -36,21 +45,66 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [aliasStatus, setAliasStatus] = useState<
+    "idle" | "checking" | "valid" | "invalid"
+  >("idle");
+  const [builderAliasEnabled, setBuilderAliasEnabled] = useState<
+    boolean | null
+  >(null);
+  const aliasCheckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Debounced builder alias validation
+  useEffect(() => {
+    return () => {
+      if (aliasCheckTimer.current) clearTimeout(aliasCheckTimer.current);
+    };
+  }, []);
 
   const handleUsernameChange = (value: string) => {
     setUsername(value);
     if (containsProfanity(value)) {
       setError("Please choose an appropriate username");
+      setAliasStatus("idle");
     } else if (value.length > 20) {
       setError("Username must be 20 characters or less");
+      setAliasStatus("idle");
     } else {
       setError("");
     }
+
+    // Debounce the alias check
+    if (aliasCheckTimer.current) clearTimeout(aliasCheckTimer.current);
+
+    const trimmed = value.trim();
+    if (
+      !trimmed ||
+      trimmed.length < 2 ||
+      containsProfanity(value) ||
+      value.length > 20
+    ) {
+      setAliasStatus("idle");
+      return;
+    }
+
+    setAliasStatus("checking");
+    aliasCheckTimer.current = setTimeout(async () => {
+      const result = await validateBuilderAlias(trimmed);
+      setBuilderAliasEnabled(result.enabled);
+      if (!result.enabled) {
+        setAliasStatus("idle");
+      } else {
+        setAliasStatus(result.valid ? "valid" : "invalid");
+      }
+    }, 600);
   };
 
   const handlePlay = async () => {
     if (!username.trim()) {
-      setError("Please enter a username");
+      setError(
+        builderAliasEnabled
+          ? "Please enter your builder.aws.com alias"
+          : "Please enter a username",
+      );
       return;
     }
     if (!accessCode.trim()) {
@@ -61,9 +115,30 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
       setError("Please choose an appropriate username");
       return;
     }
+    if (builderAliasEnabled && aliasStatus === "invalid") {
+      setError(
+        "This alias was not found on builder.aws.com. Please use your builder profile alias.",
+      );
+      return;
+    }
 
     setLoading(true);
     setError("");
+
+    // Final alias check if enabled and not already validated
+    if (builderAliasEnabled !== false && aliasStatus !== "valid") {
+      const result = await validateBuilderAlias(username.trim());
+      setBuilderAliasEnabled(result.enabled);
+      if (result.enabled && !result.valid) {
+        setError(
+          "This alias was not found on builder.aws.com. Please use your builder profile alias.",
+        );
+        setAliasStatus("invalid");
+        setLoading(false);
+        return;
+      }
+      if (result.enabled) setAliasStatus("valid");
+    }
 
     try {
       // Join the event first
@@ -138,19 +213,52 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Username */}
+                {/* Username (Builder Alias) */}
                 <div>
                   <label className="block text-slate-900 font-medium mb-2">
-                    Enter your name:
+                    {builderAliasEnabled === false
+                      ? "Enter your name:"
+                      : "Enter your builder.aws.com alias:"}
                   </label>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => handleUsernameChange(e.target.value)}
-                    placeholder="Your username"
-                    maxLength={20}
-                    className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => handleUsernameChange(e.target.value)}
+                      placeholder={
+                        builderAliasEnabled === false
+                          ? "Your username"
+                          : "e.g. salihgueler"
+                      }
+                      maxLength={20}
+                      className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900 pr-10"
+                    />
+                    {builderAliasEnabled !== false && (
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                        {aliasStatus === "checking" && (
+                          <Loader2 className="w-5 h-5 text-slate-500 animate-spin" />
+                        )}
+                        {aliasStatus === "valid" && (
+                          <CheckCircle className="w-5 h-5 text-green-700" />
+                        )}
+                        {aliasStatus === "invalid" && (
+                          <XCircle className="w-5 h-5 text-red-700" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {builderAliasEnabled !== false &&
+                    aliasStatus === "invalid" &&
+                    !error && (
+                      <p className="text-red-700 text-sm mt-1">
+                        Alias not found on builder.aws.com
+                      </p>
+                    )}
+                  {builderAliasEnabled !== false && aliasStatus === "valid" && (
+                    <p className="text-green-800 text-sm mt-1">
+                      ✓ Builder profile verified
+                    </p>
+                  )}
                 </div>
 
                 {/* Access Code */}

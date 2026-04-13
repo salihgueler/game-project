@@ -36,6 +36,28 @@ async function authFetch(
 
 // --- Game Flow APIs (no auth required) ---
 
+/**
+ * Validate whether a builder.aws.com alias exists.
+ * Returns { valid, enabled } — when the feature is disabled, valid is always true.
+ * On network errors, returns valid=true to avoid blocking the user.
+ */
+export async function validateBuilderAlias(
+  alias: string,
+): Promise<{ valid: boolean; enabled: boolean }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/game/validate-builder-alias`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alias }),
+    });
+    if (!res.ok) return { valid: true, enabled: false };
+    const data: { valid: boolean; enabled: boolean } = await res.json();
+    return data;
+  } catch {
+    return { valid: true, enabled: false };
+  }
+}
+
 export interface JoinEventResponse {
   event_id: number;
   event_name: string;
