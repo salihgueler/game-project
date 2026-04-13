@@ -1,36 +1,24 @@
 /**
  * Admin API client for the Quest backend (game-engine).
- * Reuses the same auth pattern as the game API client.
+ * Uses Cognito ID tokens for admin authentication.
  */
 
+import { getIdToken } from "./adminAuth";
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5001";
-
-let authToken: string | null = null;
-
-async function getToken(): Promise<string> {
-  if (authToken) return authToken;
-  const res = await fetch(`${API_BASE}/api/auth/token`, { method: "POST" });
-  if (!res.ok) throw new Error("Failed to obtain auth token");
-  const data: { token: string } = await res.json();
-  authToken = data.token;
-  return authToken;
-}
-
-function refreshTokenFromHeader(res: Response): void {
-  const refreshed = res.headers.get("X-Refreshed-Token");
-  if (refreshed) authToken = refreshed;
-}
 
 async function adminFetch(
   url: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const token = await getToken();
+  const token = await getIdToken();
+  if (!token) {
+    throw new Error("Not authenticated. Please sign in.");
+  }
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   headers.set("Content-Type", "application/json");
   const res = await fetch(url, { ...init, headers });
-  refreshTokenFromHeader(res);
   return res;
 }
 

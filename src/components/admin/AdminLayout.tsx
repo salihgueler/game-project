@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import {
   LogOut,
@@ -8,7 +8,7 @@ import {
   Settings,
 } from "lucide-react";
 import { AdminLogin } from "./AdminLogin";
-import { isAdminAuthenticated, setAdminAuthenticated } from "./adminAuth";
+import { isAdminAuthenticated, logout } from "./adminAuth";
 
 const NAV_ITEMS = [
   { to: "/admin", label: "Events", icon: CalendarDays, end: true },
@@ -29,14 +29,30 @@ const NAV_ITEMS = [
 
 export function AdminLayout() {
   const navigate = useNavigate();
-  const [authenticated, setAuthenticated] = useState(isAdminAuthenticated);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    isAdminAuthenticated().then((authed) => {
+      setAuthenticated(authed);
+      setChecking(false);
+    });
+  }, []);
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900">
+        <p className="text-slate-400">Checking authentication…</p>
+      </div>
+    );
+  }
 
   if (!authenticated) {
     return <AdminLogin onSuccess={() => setAuthenticated(true)} />;
   }
 
   const handleLogout = () => {
-    setAdminAuthenticated(false);
+    logout();
     setAuthenticated(false);
     navigate("/admin");
   };
