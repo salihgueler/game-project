@@ -228,7 +228,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       placeholder={
                         builderAliasEnabled === false
                           ? "Your username"
-                          : "e.g. salihgueler"
+                          : "e.g. my-builder-center-alias"
                       }
                       maxLength={20}
                       className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900 pr-10"
