@@ -486,6 +486,8 @@ export function GamePage({
       const result = await submitAnswer(
         currentQuestion.backendId!,
         selectedOption.text,
+        gameId ?? undefined,
+        playerSettings?.playerId,
       );
 
       if (result.correct) {
@@ -529,7 +531,12 @@ export function GamePage({
     setTileAnswerMap((prev) => ({ ...prev, [selectedTile.id]: answer }));
 
     try {
-      const result = await submitAnswer(currentQuestion.backendId!, answer);
+      const result = await submitAnswer(
+        currentQuestion.backendId!,
+        answer,
+        gameId ?? undefined,
+        playerSettings?.playerId,
+      );
 
       if (result.correct) {
         handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);

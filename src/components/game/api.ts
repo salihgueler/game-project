@@ -213,12 +213,18 @@ export interface AnswerResult {
 export async function submitAnswer(
   questionId: number,
   answer: string,
+  gameId?: number,
+  playerId?: number,
 ): Promise<AnswerResult> {
+  const payload: Record<string, string | number> = { answer };
+  if (gameId !== undefined) payload.game_id = gameId;
+  if (playerId !== undefined) payload.player_id = playerId;
+
   const res = await authFetch(
     `${API_BASE}/api/questions/${questionId}/answer`,
     {
       method: "POST",
-      body: JSON.stringify({ answer }),
+      body: JSON.stringify(payload),
     },
   );
   if (!res.ok) {
