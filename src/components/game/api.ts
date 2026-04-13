@@ -330,14 +330,16 @@ export function convertBackendQuestion(bq: BackendQuestion): Question {
   const hint = bq.hint ?? "";
 
   if (bq.category === "MultipleChoice") {
-    const options = (bq.options ?? []).map((text, i) => ({
-      id: String.fromCharCode(97 + i), // a, b, c, d...
-      text,
-    }));
+    const options = (bq.options ?? [])
+      .filter((text): text is string => text != null && text !== "")
+      .map((text, i) => ({
+        id: String.fromCharCode(97 + i), // a, b, c, d...
+        text,
+      }));
     // Find the correct option by matching text to correct_answer
+    const correctAnswer = bq.correct_answer ?? "";
     const correctOption = options.find(
-      (o) =>
-        o.text.trim().toLowerCase() === bq.correct_answer.trim().toLowerCase(),
+      (o) => o.text.trim().toLowerCase() === correctAnswer.trim().toLowerCase(),
     );
     const mc: MultipleChoiceQuestion = {
       id: `q-${bq.id}`,
