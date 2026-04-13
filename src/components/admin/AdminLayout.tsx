@@ -6,6 +6,7 @@ import {
   Library,
   FileQuestion,
   Settings,
+  ScrollText,
 } from "lucide-react";
 import { AdminLogin } from "./AdminLogin";
 import { isAdminAuthenticated, logout } from "./adminAuth";
@@ -23,6 +24,12 @@ const NAV_ITEMS = [
     to: "/admin/config",
     label: "Configuration",
     icon: Settings,
+    end: false,
+  },
+  {
+    to: "/admin/audit",
+    label: "Audit Log",
+    icon: ScrollText,
     end: false,
   },
 ] as const;

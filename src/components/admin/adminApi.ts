@@ -349,3 +349,44 @@ export async function updateConfig(
   });
   return handleResponse<GlobalConfigItem>(res);
 }
+
+// ---------------------------------------------------------------------------
+// Audit Log
+// ---------------------------------------------------------------------------
+
+export interface AuditLogEntry {
+  id: number;
+  timestamp: string;
+  actor: string;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  details: string | null;
+}
+
+export interface AuditLogResponse {
+  total: number;
+  offset: number;
+  limit: number;
+  entries: AuditLogEntry[];
+}
+
+export async function listAuditLogs(params?: {
+  action?: string;
+  resource_type?: string;
+  actor?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<AuditLogResponse> {
+  const searchParams = new URLSearchParams();
+  if (params?.action) searchParams.set("action", params.action);
+  if (params?.resource_type)
+    searchParams.set("resource_type", params.resource_type);
+  if (params?.actor) searchParams.set("actor", params.actor);
+  if (params?.limit) searchParams.set("limit", String(params.limit));
+  if (params?.offset) searchParams.set("offset", String(params.offset));
+  const qs = searchParams.toString();
+  const url = `${API_BASE}/api/audit${qs ? `?${qs}` : ""}`;
+  const res = await adminFetch(url);
+  return handleResponse<AuditLogResponse>(res);
+}
