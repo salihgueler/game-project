@@ -696,6 +696,24 @@ export function GamePage({
                 {gameData.player.streak}x
               </span>
             </div>
+            <div
+              className={`flex items-center gap-2 backdrop-blur-sm px-4 py-2 rounded-full border ${
+                timeLeftSeconds <= 120
+                  ? "bg-red-600/60 border-red-500 animate-pulse"
+                  : timeLeftSeconds <= 300
+                    ? "bg-orange-600/50 border-orange-500"
+                    : "bg-slate-800/50 border-slate-700"
+              }`}
+            >
+              <Clock
+                className={`w-4 h-4 ${timeLeftSeconds <= 120 ? "text-red-300" : timeLeftSeconds <= 300 ? "text-orange-300" : "text-amber-400"}`}
+              />
+              <span
+                className={`font-bold tabular-nums ${timeLeftSeconds <= 120 ? "text-red-100" : "text-white"}`}
+              >
+                {gameData.player.timeRemaining}
+              </span>
+            </div>
           </div>
         </header>
 
