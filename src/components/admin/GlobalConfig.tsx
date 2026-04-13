@@ -13,11 +13,17 @@ const CONFIG_META: Record<string, { label: string; description: string }> = {
   },
 };
 
+const DANGEROUS_KEYS = new Set(["auto_pass_all_questions"]);
+
 export function GlobalConfig() {
   const [configs, setConfigs] = useState<GlobalConfigItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [togglingKey, setTogglingKey] = useState<string | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    key: string;
+    newValue: string;
+  } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -33,18 +39,44 @@ export function GlobalConfig() {
     })();
   }, []);
 
-  const handleToggle = async (key: string, currentValue: string) => {
-    const newValue = currentValue.toLowerCase() === "true" ? "false" : "true";
+  const doUpdate = async (key: string, newValue: string, confirm?: boolean) => {
     setTogglingKey(key);
     setError("");
     try {
-      const updated = await updateConfig(key, newValue);
+      const updated = await updateConfig(key, newValue, confirm);
       setConfigs((prev) => prev.map((c) => (c.key === key ? updated : c)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update config");
+      const msg =
+        err instanceof Error ? err.message : "Failed to update config";
+      // If the backend requires confirmation, show the dialog
+      if (msg.includes("dangerous operation") || msg.includes("confirm")) {
+        setPendingConfirm({ key, newValue });
+      } else {
+        setError(msg);
+      }
     } finally {
       setTogglingKey(null);
     }
+  };
+
+  const handleToggle = (key: string, currentValue: string) => {
+    const newValue = currentValue.toLowerCase() === "true" ? "false" : "true";
+    if (DANGEROUS_KEYS.has(key)) {
+      setPendingConfirm({ key, newValue });
+    } else {
+      doUpdate(key, newValue);
+    }
+  };
+
+  const handleConfirm = () => {
+    if (pendingConfirm) {
+      doUpdate(pendingConfirm.key, pendingConfirm.newValue, true);
+      setPendingConfirm(null);
+    }
+  };
+
+  const handleCancelConfirm = () => {
+    setPendingConfirm(null);
   };
 
   const isOn = (value: string) => value.toLowerCase() === "true";
@@ -112,6 +144,42 @@ export function GlobalConfig() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Confirmation dialog for dangerous config changes */}
+      {pendingConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-slate-800 border border-amber-600/50 rounded-lg p-6 max-w-sm mx-4 shadow-xl">
+            <h3 className="text-lg font-bold text-amber-100 mb-2">
+              Confirm Change
+            </h3>
+            <p className="text-sm text-slate-300 mb-4">
+              You are about to change{" "}
+              <span className="font-mono text-amber-400">
+                {pendingConfirm.key}
+              </span>{" "}
+              to{" "}
+              <span className="font-mono text-amber-400">
+                {pendingConfirm.newValue}
+              </span>
+              . This is a sensitive setting. Are you sure?
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={handleCancelConfirm}
+                className="px-4 py-2 text-sm rounded-md bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirm}
+                className="px-4 py-2 text-sm rounded-md bg-amber-600 text-white hover:bg-amber-500 transition-colors"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

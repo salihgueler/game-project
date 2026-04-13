@@ -339,10 +339,13 @@ export async function listConfig(): Promise<GlobalConfigItem[]> {
 export async function updateConfig(
   key: string,
   value: string,
+  confirm?: boolean,
 ): Promise<GlobalConfigItem> {
+  const payload: Record<string, string | boolean> = { value };
+  if (confirm) payload.confirm = true;
   const res = await adminFetch(`${API_BASE}/api/config/${key}`, {
     method: "PUT",
-    body: JSON.stringify({ value }),
+    body: JSON.stringify(payload),
   });
   return handleResponse<GlobalConfigItem>(res);
 }
