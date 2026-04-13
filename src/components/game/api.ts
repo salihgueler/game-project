@@ -92,10 +92,26 @@ export interface PlayerResponse {
   session_token?: string;
 }
 
-let playerSessionToken: string | null = null;
+const PLAYER_TOKEN_KEY = "player-session-token";
+
+let playerSessionToken: string | null =
+  sessionStorage.getItem(PLAYER_TOKEN_KEY);
 
 export function getPlayerSessionToken(): string | null {
   return playerSessionToken;
+}
+
+function persistPlayerSessionToken(token: string | null): void {
+  playerSessionToken = token;
+  if (token) {
+    sessionStorage.setItem(PLAYER_TOKEN_KEY, token);
+  } else {
+    sessionStorage.removeItem(PLAYER_TOKEN_KEY);
+  }
+}
+
+export function clearPlayerSession(): void {
+  persistPlayerSessionToken(null);
 }
 
 export async function createPlayer(data: {
@@ -115,7 +131,7 @@ export async function createPlayer(data: {
   }
   const player: PlayerResponse = await res.json();
   if (player.session_token) {
-    playerSessionToken = player.session_token;
+    persistPlayerSessionToken(player.session_token);
   }
   return player;
 }
@@ -263,13 +279,11 @@ export async function submitAnswer(
   if (gameId !== undefined) payload.game_id = gameId;
   if (playerId !== undefined) payload.player_id = playerId;
 
-  const res = await authFetch(
-    `${API_BASE}/api/questions/${questionId}/answer`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    },
-  );
+  const res = await fetch(`${API_BASE}/api/questions/${questionId}/answer`, {
+    method: "POST",
+    headers: playerHeaders(),
+    body: JSON.stringify(payload),
+  });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to submit answer");

@@ -10,6 +10,7 @@ import {
   saveSession,
   clearSession,
 } from "@/components/game/sessionStorage";
+import { clearPlayerSession } from "@/components/game/api";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { CreateEvent } from "@/components/admin/CreateEvent";
@@ -34,6 +35,7 @@ function AppRoutes() {
 
   const handleStartNewGame = () => {
     clearSession();
+    clearPlayerSession();
     navigate("/signup");
   };
 
@@ -49,6 +51,7 @@ function AppRoutes() {
 
   const handleCancel = () => {
     clearSession();
+    clearPlayerSession();
     navigate("/");
   };
 

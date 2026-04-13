@@ -20,6 +20,7 @@ import {
   listQuestions,
   getConfig,
   generateBadge,
+  clearPlayerSession,
   type GameStartQuestion,
 } from "./api";
 import type {
@@ -391,25 +392,35 @@ export function GamePage({
         tilesCompleted: completedCount,
         date: new Date().toISOString(),
       });
-      setLeaderboardRefreshKey((k) => k + 1);
 
-      // End game via API
-      if (gameId && playerSettings?.playerId) {
-        const timeTaken = Math.floor((Date.now() - gameStartTime) / 1000);
-        endGame(gameId, playerSettings.playerId, score, timeTaken).catch(
-          (err) => console.error("Failed to end game:", err),
-        );
-      }
+      const finishGame = async () => {
+        // End game via API — must complete before refreshing leaderboard
+        // so the backend has marked the game as completed
+        if (gameId && playerSettings?.playerId) {
+          const timeTaken = Math.floor((Date.now() - gameStartTime) / 1000);
+          try {
+            await endGame(gameId, playerSettings.playerId, score, timeTaken);
+          } catch (err) {
+            console.error("Failed to end game:", err);
+          }
+        }
 
-      // Generate badge
-      setBadgeLoading(true);
-      generateBadge(gameData.player.name, score)
-        .then((badge) => setBadgePublicUrl(badge.public_url))
-        .catch((err) => console.error("Failed to generate badge:", err))
-        .finally(() => setBadgeLoading(false));
+        // Refresh leaderboard after the backend has recorded the result
+        setLeaderboardRefreshKey((k) => k + 1);
 
-      // Clear session when game is done
-      clearSession();
+        // Generate badge
+        setBadgeLoading(true);
+        generateBadge(gameData.player.name, score)
+          .then((badge) => setBadgePublicUrl(badge.public_url))
+          .catch((err) => console.error("Failed to generate badge:", err))
+          .finally(() => setBadgeLoading(false));
+
+        // Clear session when game is done
+        clearSession();
+        clearPlayerSession();
+      };
+
+      finishGame();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameComplete, timeExpired]);
@@ -612,6 +623,7 @@ export function GamePage({
 
   const handleResetGame = () => {
     clearSession();
+    clearPlayerSession();
     resetGame(boardConfig);
     setScore(0);
     setStreak(0);
@@ -624,6 +636,7 @@ export function GamePage({
 
   const handleFinishAndRedirect = () => {
     clearSession();
+    clearPlayerSession();
     navigate("/");
   };
 
