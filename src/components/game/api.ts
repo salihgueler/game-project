@@ -67,6 +67,13 @@ export interface PlayerResponse {
   preferred_coding_language: string;
   difficulty: string;
   created_at: string;
+  session_token?: string;
+}
+
+let playerSessionToken: string | null = null;
+
+export function getPlayerSessionToken(): string | null {
+  return playerSessionToken;
 }
 
 export async function createPlayer(data: {
@@ -84,7 +91,11 @@ export async function createPlayer(data: {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to create player");
   }
-  return res.json();
+  const player: PlayerResponse = await res.json();
+  if (player.session_token) {
+    playerSessionToken = player.session_token;
+  }
+  return player;
 }
 
 export interface GameStartQuestion {
@@ -100,13 +111,23 @@ export interface StartGameResponse {
   questions: GameStartQuestion[];
 }
 
+function playerHeaders(): HeadersInit {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (playerSessionToken) {
+    headers["Authorization"] = `Bearer ${playerSessionToken}`;
+  }
+  return headers;
+}
+
 export async function startGame(
   eventId: number,
   playerId: number,
 ): Promise<StartGameResponse> {
   const res = await fetch(`${API_BASE}/api/game/start`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: playerHeaders(),
     body: JSON.stringify({ event_id: eventId, player_id: playerId }),
   });
   if (!res.ok) {
@@ -132,7 +153,7 @@ export async function endGame(
 ): Promise<EndGameResponse> {
   const res = await fetch(`${API_BASE}/api/game/${gameId}/end`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: playerHeaders(),
     body: JSON.stringify({
       player_id: playerId,
       score,
