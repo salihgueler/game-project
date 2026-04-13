@@ -5,35 +5,6 @@
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5001";
 
-let authToken: string | null = null;
-
-async function getToken(): Promise<string> {
-  if (authToken) return authToken;
-  const res = await fetch(`${API_BASE}/api/auth/token`, { method: "POST" });
-  if (!res.ok) throw new Error("Failed to obtain auth token");
-  const data: { token: string } = await res.json();
-  authToken = data.token;
-  return authToken;
-}
-
-function refreshTokenFromHeader(res: Response): void {
-  const refreshed = res.headers.get("X-Refreshed-Token");
-  if (refreshed) authToken = refreshed;
-}
-
-async function authFetch(
-  url: string,
-  init: RequestInit = {},
-): Promise<Response> {
-  const token = await getToken();
-  const headers = new Headers(init.headers);
-  headers.set("Authorization", `Bearer ${token}`);
-  headers.set("Content-Type", "application/json");
-  const res = await fetch(url, { ...init, headers });
-  refreshTokenFromHeader(res);
-  return res;
-}
-
 // --- Game Flow APIs (no auth required) ---
 
 /**
@@ -233,7 +204,9 @@ export interface BackendQuestion {
 export async function getQuestion(
   questionId: number,
 ): Promise<BackendQuestion> {
-  const res = await authFetch(`${API_BASE}/api/questions/${questionId}`);
+  const res = await fetch(`${API_BASE}/api/questions/${questionId}`, {
+    headers: playerHeaders(),
+  });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to fetch question");
@@ -251,7 +224,7 @@ export async function listQuestions(
   const params = new URLSearchParams();
   if (language) params.set("language", language);
   const url = `${API_BASE}/api/questions${params.toString() ? `?${params}` : ""}`;
-  const res = await authFetch(url);
+  const res = await fetch(url, { headers: playerHeaders() });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to list questions");
@@ -299,7 +272,9 @@ export interface HintResponse {
 }
 
 export async function getHint(questionId: number): Promise<HintResponse> {
-  const res = await authFetch(`${API_BASE}/api/questions/${questionId}/hint`);
+  const res = await fetch(`${API_BASE}/api/questions/${questionId}/hint`, {
+    headers: playerHeaders(),
+  });
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to get hint");
@@ -307,26 +282,15 @@ export async function getHint(questionId: number): Promise<HintResponse> {
   return res.json();
 }
 
-// --- Config API (auth required) ---
-
-export interface ConfigEntry {
-  key: string;
-  value: string;
-  description: string;
-}
+// --- Config API ---
 
 export async function getConfig(): Promise<Record<string, string>> {
-  const res = await authFetch(`${API_BASE}/api/config`);
+  const res = await fetch(`${API_BASE}/api/game/config`);
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error ?? "Failed to fetch config");
   }
-  const entries: ConfigEntry[] = await res.json();
-  const map: Record<string, string> = {};
-  for (const entry of entries) {
-    map[entry.key] = entry.value;
-  }
-  return map;
+  return res.json();
 }
 
 // --- Converters: Backend → Frontend types ---
