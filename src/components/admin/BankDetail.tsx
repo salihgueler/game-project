@@ -32,6 +32,8 @@ export function BankDetail() {
   const [saving, setSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [addLanguageFilter, setAddLanguageFilter] = useState("");
+  const [addCategoryFilter, setAddCategoryFilter] = useState("");
+  const [addDifficultyFilter, setAddDifficultyFilter] = useState("");
 
   const addLanguages = useMemo(() => {
     const langs = new Set<string>();
@@ -42,11 +44,18 @@ export function BankDetail() {
   }, [unassigned]);
 
   const filteredUnassigned = useMemo(() => {
-    if (!addLanguageFilter) return unassigned;
-    return unassigned.filter(
-      (q) => q.code_programming_language === addLanguageFilter,
-    );
-  }, [unassigned, addLanguageFilter]);
+    let qs = unassigned;
+    if (addLanguageFilter) {
+      qs = qs.filter((q) => q.code_programming_language === addLanguageFilter);
+    }
+    if (addCategoryFilter) {
+      qs = qs.filter((q) => q.category === addCategoryFilter);
+    }
+    if (addDifficultyFilter) {
+      qs = qs.filter((q) => q.difficulty === addDifficultyFilter);
+    }
+    return qs;
+  }, [unassigned, addLanguageFilter, addCategoryFilter, addDifficultyFilter]);
 
   const totalPages = Math.max(1, Math.ceil(assigned.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -194,21 +203,45 @@ export function BankDetail() {
               </button>
             )}
           </div>
-          {!loadingAll && addLanguages.length > 0 && (
-            <div className="mb-3">
+          {!loadingAll && unassigned.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2">
               <select
-                value={addLanguageFilter}
-                onChange={(e) => setAddLanguageFilter(e.target.value)}
+                value={addCategoryFilter}
+                onChange={(e) => setAddCategoryFilter(e.target.value)}
                 className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                aria-label="Filter by language"
+                aria-label="Filter by category"
               >
-                <option value="">All Languages</option>
-                {addLanguages.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang}
-                  </option>
-                ))}
+                <option value="">All Categories</option>
+                <option value="Coding">Coding</option>
+                <option value="General">General</option>
+                <option value="MultipleChoice">MultipleChoice</option>
               </select>
+              <select
+                value={addDifficultyFilter}
+                onChange={(e) => setAddDifficultyFilter(e.target.value)}
+                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                aria-label="Filter by difficulty"
+              >
+                <option value="">All Difficulties</option>
+                <option value="Easy">Easy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Hard">Hard</option>
+              </select>
+              {addLanguages.length > 0 && (
+                <select
+                  value={addLanguageFilter}
+                  onChange={(e) => setAddLanguageFilter(e.target.value)}
+                  className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                  aria-label="Filter by language"
+                >
+                  <option value="">All Languages</option>
+                  {addLanguages.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           )}
           {loadingAll ? (
@@ -257,6 +290,8 @@ export function BankDetail() {
                 setShowAdd(false);
                 setSelectedIds(new Set());
                 setAddLanguageFilter("");
+                setAddCategoryFilter("");
+                setAddDifficultyFilter("");
               }}
               className="rounded-md px-3 py-1.5 text-sm text-slate-300 hover:text-slate-100 transition-colors"
             >
