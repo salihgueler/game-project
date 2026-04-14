@@ -8,6 +8,7 @@ import {
   CheckCircle,
   XCircle,
   Loader2,
+  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { joinEvent, createPlayer, validateBuilderAlias } from "./api";
@@ -258,6 +259,17 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                     <p className="text-green-800 text-sm mt-1">
                       ✓ Builder profile verified
                     </p>
+                  )}
+                  {builderAliasEnabled === true && (
+                    <a
+                      href="https://s12d.com/create-builder-id"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-800 underline underline-offset-2 hover:text-slate-950 transition-colors"
+                    >
+                      Don&apos;t have a Builder ID? Create one
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   )}
                 </div>
 
