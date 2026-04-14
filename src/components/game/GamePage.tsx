@@ -165,7 +165,7 @@ export function GamePage({
         setEnableSkipQuestion(val === "true" || val === "1");
       })
       .catch((err) => console.error("Failed to fetch config:", err));
-  }, []);
+  }, [selectedTile]);
 
   // Map of tile ID → question ID for persistent tile-question assignment
   const [tileQuestionMap, setTileQuestionMap] = useState<
