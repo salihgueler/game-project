@@ -598,8 +598,22 @@ export function GamePage({
     setCurrentQuestion(null);
   };
 
-  const handleSkipQuestion = () => {
-    if (!selectedTile) return;
+  const handleSkipQuestion = async () => {
+    if (!selectedTile || !currentQuestion) return;
+    // Record a correct answer on the backend so _compute_score includes it
+    if (currentQuestion.backendId && gameId && playerSettings?.playerId) {
+      try {
+        await submitAnswer(
+          currentQuestion.backendId,
+          "__skip__",
+          gameId,
+          playerSettings.playerId,
+          selectedTile.difficulty,
+        );
+      } catch (err) {
+        console.error("Failed to record skipped answer:", err);
+      }
+    }
     handleCorrectAnswer(selectedTile.difficulty, selectedTile.id);
   };
 
