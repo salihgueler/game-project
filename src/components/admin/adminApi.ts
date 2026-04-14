@@ -435,3 +435,52 @@ export async function removeLeaderboardEntry(
   );
   return handleResponse<{ message: string }>(res);
 }
+
+export async function updateLeaderboardScore(
+  gamePlayerId: number,
+  score: number,
+): Promise<{ game_player_id: number; player_name: string; score: number }> {
+  const res = await adminFetch(
+    `${API_BASE}/api/admin/leaderboard/entry/${gamePlayerId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ score }),
+    },
+  );
+  return handleResponse<{
+    game_player_id: number;
+    player_name: string;
+    score: number;
+  }>(res);
+}
+
+export interface AddLeaderboardEntryPayload {
+  event_id: number;
+  player_name: string;
+  avatar?: string;
+  score: number;
+}
+
+export async function addLeaderboardEntry(
+  payload: AddLeaderboardEntryPayload,
+): Promise<{
+  game_player_id: number;
+  player_id: number;
+  player_name: string;
+  avatar: string;
+  score: number;
+  event_id: number;
+}> {
+  const res = await adminFetch(`${API_BASE}/api/admin/leaderboard/entry`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<{
+    game_player_id: number;
+    player_id: number;
+    player_name: string;
+    avatar: string;
+    score: number;
+    event_id: number;
+  }>(res);
+}
