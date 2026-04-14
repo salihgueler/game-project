@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { Loader2, Trash2, Pencil, Check, X, UserPlus } from "lucide-react";
+import { Loader2, Trash2, Pencil, Check, X } from "lucide-react";
 import {
   listEvents,
   adminGlobalLeaderboard,
   adminEventLeaderboard,
   removeLeaderboardEntry,
   updateLeaderboardScore,
-  addLeaderboardEntry,
   type AdminEvent,
   type AdminLeaderboardEntry,
 } from "./adminApi";
@@ -40,13 +39,6 @@ export function AdminLeaderboard() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editScore, setEditScore] = useState("");
   const [saving, setSaving] = useState(false);
-
-  // Add player form state
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [addName, setAddName] = useState("");
-  const [addAvatar, setAddAvatar] = useState("🏴‍☠️");
-  const [addScore, setAddScore] = useState("");
-  const [adding, setAdding] = useState(false);
 
   // Load events for the dropdown
   useEffect(() => {
@@ -131,57 +123,9 @@ export function AdminLeaderboard() {
     }
   };
 
-  const handleAdd = async () => {
-    const name = addName.trim();
-    const score = parseInt(addScore, 10);
-    if (!name) {
-      setError("Player name is required");
-      return;
-    }
-    if (isNaN(score) || score < 0) {
-      setError("Score must be a non-negative number");
-      return;
-    }
-    if (selectedEventId === "global") {
-      setError("Select a specific event to add a player");
-      return;
-    }
-
-    setAdding(true);
-    try {
-      await addLeaderboardEntry({
-        event_id: Number(selectedEventId),
-        player_name: name,
-        avatar: addAvatar || "🏴‍☠️",
-        score,
-      });
-      // Refresh the list
-      setEntries(await adminEventLeaderboard(Number(selectedEventId)));
-      setShowAddForm(false);
-      setAddName("");
-      setAddAvatar("🏴‍☠️");
-      setAddScore("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add entry");
-    } finally {
-      setAdding(false);
-    }
-  };
-
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-amber-100">Leaderboard</h2>
-        {selectedEventId !== "global" && (
-          <button
-            onClick={() => setShowAddForm((v) => !v)}
-            className="flex items-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-sm font-medium text-white transition-colors"
-          >
-            <UserPlus className="h-4 w-4" />
-            Add Player
-          </button>
-        )}
-      </div>
+      <h2 className="text-2xl font-bold text-amber-100 mb-6">Leaderboard</h2>
 
       {/* Event selector */}
       <div className="mb-4">
@@ -204,83 +148,6 @@ export function AdminLeaderboard() {
           </span>
         )}
       </div>
-
-      {/* Add player form */}
-      {showAddForm && selectedEventId !== "global" && (
-        <div className="mb-4 rounded-lg border border-slate-600 bg-slate-800/60 p-4">
-          <h3 className="text-sm font-medium text-slate-200 mb-3">
-            Add Player to Leaderboard
-          </h3>
-          <div className="flex flex-wrap gap-3 items-end">
-            <div>
-              <label
-                htmlFor="add-name"
-                className="block text-xs text-slate-400 mb-1"
-              >
-                Player Name
-              </label>
-              <input
-                id="add-name"
-                type="text"
-                value={addName}
-                onChange={(e) => setAddName(e.target.value)}
-                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none w-48"
-                placeholder="Player name"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="add-avatar"
-                className="block text-xs text-slate-400 mb-1"
-              >
-                Avatar
-              </label>
-              <input
-                id="add-avatar"
-                type="text"
-                value={addAvatar}
-                onChange={(e) => setAddAvatar(e.target.value)}
-                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none w-20"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="add-score"
-                className="block text-xs text-slate-400 mb-1"
-              >
-                Score
-              </label>
-              <input
-                id="add-score"
-                type="number"
-                min={0}
-                value={addScore}
-                onChange={(e) => setAddScore(e.target.value)}
-                className="rounded-md border border-slate-600 bg-slate-700 px-3 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none w-24"
-                placeholder="0"
-              />
-            </div>
-            <button
-              onClick={handleAdd}
-              disabled={adding}
-              className="flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-sm font-medium text-white transition-colors disabled:opacity-50"
-            >
-              {adding ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-              Add
-            </button>
-            <button
-              onClick={() => setShowAddForm(false)}
-              className="rounded-md bg-slate-700 hover:bg-slate-600 px-3 py-1.5 text-sm text-slate-300 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
 
       {error && (
         <div
