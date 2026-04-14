@@ -101,9 +101,9 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
   const handlePlay = async () => {
     if (!username.trim()) {
       setError(
-        builderAliasEnabled
+        builderAliasEnabled === true
           ? "Please enter your builder.aws.com alias"
-          : "Please enter a username",
+          : "Please enter your player name",
       );
       return;
     }
@@ -216,9 +216,9 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                 {/* Username (Builder Alias) */}
                 <div>
                   <label className="block text-slate-900 font-medium mb-2">
-                    {builderAliasEnabled === false
-                      ? "Enter your name:"
-                      : "Enter your builder.aws.com alias:"}
+                    {builderAliasEnabled === true
+                      ? "Enter your builder.aws.com alias:"
+                      : "Select your player name:"}
                   </label>
                   <div className="relative">
                     <input
@@ -226,14 +226,14 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       value={username}
                       onChange={(e) => handleUsernameChange(e.target.value)}
                       placeholder={
-                        builderAliasEnabled === false
-                          ? "Your username"
-                          : "e.g. my-builder-center-alias"
+                        builderAliasEnabled === true
+                          ? "e.g. my-builder-center-alias"
+                          : "Your player name"
                       }
                       maxLength={20}
                       className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900 pr-10"
                     />
-                    {builderAliasEnabled !== false && (
+                    {builderAliasEnabled === true && (
                       <div className="absolute right-3 top-1/2 -translate-y-1/2">
                         {aliasStatus === "checking" && (
                           <Loader2 className="w-5 h-5 text-slate-500 animate-spin" />
@@ -247,14 +247,14 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                       </div>
                     )}
                   </div>
-                  {builderAliasEnabled !== false &&
+                  {builderAliasEnabled === true &&
                     aliasStatus === "invalid" &&
                     !error && (
                       <p className="text-red-700 text-sm mt-1">
                         Alias not found on builder.aws.com
                       </p>
                     )}
-                  {builderAliasEnabled !== false && aliasStatus === "valid" && (
+                  {builderAliasEnabled === true && aliasStatus === "valid" && (
                     <p className="text-green-800 text-sm mt-1">
                       ✓ Builder profile verified
                     </p>
