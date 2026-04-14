@@ -277,20 +277,12 @@ export function useGameLogic(
     setCurrentTileId(tile.id);
   }, []);
 
-  const resetGame = useCallback((config?: BoardConfig) => {
-    const newTiles = generateBoard(config);
-    setTiles(newTiles);
-    setCurrentTileId(null);
-    setGameComplete(false);
-  }, []);
-
   return {
     tiles,
     currentTileId,
     gameComplete,
     selectTile,
     completeTile,
-    resetGame,
   };
 }
 

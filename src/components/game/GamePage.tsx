@@ -31,7 +31,6 @@ import type {
 import type { PlayerSettings } from "./SignUpScreen";
 import {
   Trophy,
-  RotateCcw,
   HelpCircle,
   User,
   Zap,
@@ -75,18 +74,12 @@ export function GamePage({
   const [initialTiles] = useState(
     () => restored?.tiles ?? generateBoard(boardConfig),
   );
-  const {
-    tiles,
-    currentTileId,
-    gameComplete,
-    selectTile,
-    completeTile,
-    resetGame,
-  } = useGameLogic(
-    initialTiles,
-    boardConfig.columns,
-    restored?.gameComplete ?? false,
-  );
+  const { tiles, currentTileId, gameComplete, selectTile, completeTile } =
+    useGameLogic(
+      initialTiles,
+      boardConfig.columns,
+      restored?.gameComplete ?? false,
+    );
 
   const [selectedTile, setSelectedTile] = useState<TileState | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
@@ -621,17 +614,6 @@ export function GamePage({
     setSelectedTile(null);
   };
 
-  const handleResetGame = () => {
-    clearSession();
-    clearPlayerSession();
-    resetGame(boardConfig);
-    setScore(0);
-    setStreak(0);
-    setTileQuestionMap({});
-    setTileAnswerMap({});
-    setQuestionIndex(0);
-  };
-
   const navigate = useNavigate();
 
   const handleFinishAndRedirect = () => {
@@ -883,13 +865,6 @@ export function GamePage({
                           ))}
                         </ul>
                       </div>
-                      <button
-                        onClick={handleResetGame}
-                        className="mt-4 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm transition-colors"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                        Reset Game
-                      </button>
                     </CardContent>
                   </Card>
 
