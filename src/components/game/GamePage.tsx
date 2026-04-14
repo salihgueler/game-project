@@ -492,6 +492,7 @@ export function GamePage({
         selectedOption.text,
         gameId ?? undefined,
         playerSettings?.playerId,
+        selectedTile.difficulty,
       );
 
       if (result.correct) {
@@ -540,6 +541,7 @@ export function GamePage({
         answer,
         gameId ?? undefined,
         playerSettings?.playerId,
+        selectedTile.difficulty,
       );
 
       if (result.correct) {

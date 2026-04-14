@@ -247,10 +247,12 @@ export async function submitAnswer(
   answer: string,
   gameId?: number,
   playerId?: number,
+  tileDifficulty?: string,
 ): Promise<AnswerResult> {
   const payload: Record<string, string | number> = { answer };
   if (gameId !== undefined) payload.game_id = gameId;
   if (playerId !== undefined) payload.player_id = playerId;
+  if (tileDifficulty !== undefined) payload.tile_difficulty = tileDifficulty;
 
   const res = await fetch(`${API_BASE}/api/questions/${questionId}/answer`, {
     method: "POST",
