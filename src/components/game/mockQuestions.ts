@@ -78,7 +78,10 @@ console.log(a, b);`,
   },
 ];
 
-export const codingQuestions: CodingQuestion[] = [
+const codingQuestionsBase: Omit<
+  CodingQuestion,
+  "availableLanguages" | "variants"
+>[] = [
   {
     id: "code1",
     type: "coding",
@@ -170,6 +173,23 @@ export const codingQuestions: CodingQuestion[] = [
     explanation: "Use iteration or recursion: F(n) = F(n-1) + F(n-2).",
   },
 ];
+
+// Mock coding questions are single-language; derive the variant fields so they
+// satisfy the CodingQuestion contract used by the editor.
+export const codingQuestions: CodingQuestion[] = codingQuestionsBase.map(
+  (q) => ({
+    ...q,
+    availableLanguages: [q.language],
+    variants: [
+      {
+        language: q.language,
+        starterCode: q.starterCode,
+        expectedOutput: q.expectedOutput,
+        testCases: q.testCases,
+      },
+    ],
+  }),
+);
 
 export const generalKnowledgeQuestions: GeneralKnowledgeQuestion[] = [
   {

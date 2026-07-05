@@ -192,6 +192,13 @@ export interface BackendQuestion {
   code_sample_output?: string | null;
   code_hidden_input?: string | null;
   code_hidden_output?: string | null;
+  code_variants?: Array<{
+    language: string;
+    starter_code?: string | null;
+    code_sample_input?: string | null;
+    code_sample_output?: string | null;
+  }>;
+  available_languages?: string[];
   question_banks: { id: number; name: string }[];
   times_passed: number;
   times_hint_used: number;
@@ -248,11 +255,13 @@ export async function submitAnswer(
   gameId?: number,
   playerId?: number,
   tileDifficulty?: string,
+  language?: string,
 ): Promise<AnswerResult> {
   const payload: Record<string, string | number> = { answer };
   if (gameId !== undefined) payload.game_id = gameId;
   if (playerId !== undefined) payload.player_id = playerId;
   if (tileDifficulty !== undefined) payload.tile_difficulty = tileDifficulty;
+  if (language !== undefined) payload.language = language;
 
   const res = await fetch(`${API_BASE}/api/questions/${questionId}/answer`, {
     method: "POST",
@@ -336,11 +345,48 @@ export function convertBackendQuestion(bq: BackendQuestion): Question {
   }
 
   if (bq.category === "Coding") {
-    const lang = (bq.code_programming_language ?? "java").toLowerCase();
-    const validLang = (
-      ["java", "typescript", "python"].includes(lang) ? lang : "java"
-    ) as "java" | "typescript" | "python";
+    const clampLang = (l: string): "java" | "typescript" | "python" => {
+      const lower = (l ?? "").toLowerCase();
+      return (
+        ["java", "typescript", "python"].includes(lower) ? lower : "java"
+      ) as "java" | "typescript" | "python";
+    };
 
+    const toVariant = (v: {
+      language: string;
+      starter_code?: string | null;
+      code_sample_input?: string | null;
+      code_sample_output?: string | null;
+    }) => ({
+      language: clampLang(v.language),
+      starterCode: v.starter_code ?? "",
+      expectedOutput: v.code_sample_output ?? "",
+      testCases:
+        v.code_sample_input && v.code_sample_output
+          ? [
+              {
+                input: v.code_sample_input,
+                expectedOutput: v.code_sample_output,
+              },
+            ]
+          : [],
+    });
+
+    let variants = (bq.code_variants ?? []).map(toVariant);
+
+    // Legacy fallback: no variants -> synthesize one from the flat code_* fields.
+    if (variants.length === 0) {
+      variants = [
+        toVariant({
+          language: bq.code_programming_language ?? "java",
+          starter_code: null,
+          code_sample_input: bq.code_sample_input,
+          code_sample_output: bq.code_sample_output,
+        }),
+      ];
+    }
+
+    const primary = variants[0];
     const coding: CodingQuestion = {
       id: `q-${bq.id}`,
       backendId: bq.id,
@@ -349,18 +395,12 @@ export function convertBackendQuestion(bq: BackendQuestion): Question {
       question: bq.description,
       hint,
       explanation: "",
-      language: validLang,
-      starterCode: "",
-      expectedOutput: bq.code_sample_output ?? "",
-      testCases:
-        bq.code_sample_input && bq.code_sample_output
-          ? [
-              {
-                input: bq.code_sample_input,
-                expectedOutput: bq.code_sample_output,
-              },
-            ]
-          : [],
+      language: primary.language,
+      starterCode: primary.starterCode,
+      expectedOutput: primary.expectedOutput,
+      testCases: primary.testCases,
+      availableLanguages: variants.map((v) => v.language),
+      variants,
     };
     return coding;
   }

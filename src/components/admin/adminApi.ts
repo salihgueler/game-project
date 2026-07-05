@@ -61,6 +61,15 @@ export interface QuestionBankRef {
   name: string;
 }
 
+export interface CodeVariantData {
+  language: string;
+  starter_code?: string | null;
+  code_sample_input?: string | null;
+  code_sample_output?: string | null;
+  code_hidden_input?: string | null;
+  code_hidden_output?: string | null;
+}
+
 export interface AdminQuestion {
   id: number;
   question_number: number;
@@ -82,6 +91,7 @@ export interface AdminQuestion {
   code_sample_output?: string | null;
   code_hidden_input?: string | null;
   code_hidden_output?: string | null;
+  code_variants?: CodeVariantData[];
 }
 
 export interface AssignResult {
@@ -260,6 +270,7 @@ export interface CreateQuestionPayload {
   code_sample_output?: string;
   code_hidden_input?: string;
   code_hidden_output?: string;
+  code_variants?: CodeVariantData[];
 }
 
 export async function createQuestion(

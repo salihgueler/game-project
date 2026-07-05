@@ -527,7 +527,10 @@ export function GamePage({
     }
   };
 
-  const handleSubmitEditorAnswer = async (answer: string) => {
+  const handleSubmitEditorAnswer = async (
+    answer: string,
+    language?: string,
+  ) => {
     if (!currentQuestion || !selectedTile) return;
 
     setSubmittingAnswer(true);
@@ -542,6 +545,7 @@ export function GamePage({
         gameId ?? undefined,
         playerSettings?.playerId,
         selectedTile.difficulty,
+        language,
       );
 
       if (result.correct) {
@@ -670,7 +674,7 @@ export function GamePage({
 
   return (
     <div
-      className="min-h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat"
+      className="min-h-screen w-full overflow-x-hidden bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: "url('/pirate-map-bg.png')" }}
     >
       {/* Dark overlay for readability */}
@@ -679,7 +683,7 @@ export function GamePage({
       {/* Main content */}
       <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
         {/* Header */}
-        <header className="flex items-center justify-between mb-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-linear-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
               <Compass className="w-7 h-7 text-white" />
@@ -693,7 +697,7 @@ export function GamePage({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
             <FontSizeSelector />
             <div className="hidden md:flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
               <Award className="w-4 h-4 text-amber-400" />
@@ -741,6 +745,7 @@ export function GamePage({
               onPass={handlePass}
               initialAnswer={tileAnswerMap[selectedTile.id]}
               submitting={submittingAnswer}
+              preferredLanguage={playerSettings?.language}
             />
             {enableSkipQuestion && (
               <button
@@ -755,7 +760,7 @@ export function GamePage({
           /* Normal board view */
           <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
             {/* Game Board Section - 50% */}
-            <div className="flex-1 basis-1/2 flex flex-col min-h-0">
+            <div className="w-full lg:flex-1 lg:basis-1/2 flex flex-col min-h-[340px] lg:min-h-0">
               <div
                 ref={boardContainerRef}
                 className="flex-1 relative bg-slate-900/30 backdrop-blur-[2px] rounded-3xl border border-slate-700/50 shadow-2xl overflow-hidden"
@@ -777,7 +782,7 @@ export function GamePage({
                   </div>
                 </div>
 
-                <div className="absolute inset-0 flex items-center justify-center p-16">
+                <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-8 lg:p-16">
                   <div
                     style={{
                       transform: `scale(${scale})`,
@@ -793,7 +798,7 @@ export function GamePage({
                   </div>
                 </div>
 
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-6 bg-slate-800/80 backdrop-blur-sm px-6 py-3 rounded-full border border-slate-700">
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 sm:gap-6 bg-slate-800/80 backdrop-blur-sm px-3 sm:px-6 py-2 sm:py-3 rounded-full border border-slate-700 max-w-[95%]">
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-linear-to-b from-amber-400 to-orange-500 shadow-md shadow-orange-500/30" />
                     <span className="text-slate-300 text-sm font-medium">
@@ -817,7 +822,7 @@ export function GamePage({
             </div>
 
             {/* Side Panel - 50% */}
-            <div className="flex-1 basis-1/2 flex flex-col gap-4 lg:max-h-[calc(100vh-180px)] overflow-y-auto">
+            <div className="w-full lg:flex-1 lg:basis-1/2 flex flex-col gap-4 lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto">
               {showQuestion &&
               currentQuestion &&
               selectedTile &&
