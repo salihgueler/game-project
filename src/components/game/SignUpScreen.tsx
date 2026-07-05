@@ -99,6 +99,14 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
     }, 600);
   };
 
+  const handleAccessCodeChange = (value: string) => {
+    setAccessCode(value);
+    // Clear a prior error (e.g. "Invalid access code") so that correcting the
+    // code re-enables the PLAY button. Without this, `error` stays set and
+    // `isValid` remains false, leaving the user stuck after a wrong code.
+    if (error) setError("");
+  };
+
   const handlePlay = async () => {
     if (!username.trim()) {
       setError(
@@ -177,7 +185,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
 
   return (
     <div
-      className="min-h-screen w-full overflow-hidden bg-cover bg-center bg-no-repeat"
+      className="min-h-screen w-full overflow-x-hidden bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: "url('/pirate-map-bg.png')" }}
     >
       {/* Dark overlay for readability */}
@@ -186,7 +194,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
       {/* Main content */}
       <div className="relative z-10 min-h-screen flex flex-col p-4 md:p-6 lg:p-8">
         {/* Header */}
-        <header className="flex items-center justify-between mb-6">
+        <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
               <Compass className="w-7 h-7 text-white" />
@@ -206,8 +214,8 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
         {/* Main layout */}
         <div className="flex-1 flex flex-col lg:flex-row gap-6">
           {/* Left: Sign Up Form */}
-          <div className="flex-1 basis-1/2">
-            <Card className="bg-amber-400 border-amber-500 h-full">
+          <div className="w-full lg:flex-1 lg:basis-1/2">
+            <Card className="bg-amber-400 border-amber-500 lg:h-full">
               <CardHeader className="pb-2">
                 <CardTitle className="text-slate-900 text-xl md:text-2xl">
                   NEW GAME
@@ -281,7 +289,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
                   <input
                     type="text"
                     value={accessCode}
-                    onChange={(e) => setAccessCode(e.target.value)}
+                    onChange={(e) => handleAccessCodeChange(e.target.value)}
                     placeholder="Enter 8-character code"
                     maxLength={8}
                     className="w-full px-4 py-3 rounded-lg border-2 border-amber-500 bg-amber-200 text-slate-900 text-lg placeholder:text-slate-500 focus:outline-none focus:border-slate-900 font-mono tracking-wider"
@@ -332,7 +340,7 @@ export function SignUpScreen({ onPlay, onCancel }: SignUpScreenProps) {
           </div>
 
           {/* Right: Info Panels */}
-          <div className="flex-1 basis-1/2 flex flex-col gap-4">
+          <div className="w-full lg:flex-1 lg:basis-1/2 flex flex-col gap-4">
             {/* Game Banner */}
             <Card className="bg-amber-400 border-amber-500">
               <CardHeader className="pb-2">
