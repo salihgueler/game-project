@@ -22,15 +22,31 @@ export interface MultipleChoiceQuestion extends BaseQuestion {
   correctOptionId: string;
 }
 
-export interface CodingQuestion extends BaseQuestion {
-  type: "coding";
-  language: "java" | "typescript" | "python";
+export type CodeLanguage = "java" | "typescript" | "python";
+
+export interface CodingVariant {
+  language: CodeLanguage;
   starterCode: string;
   expectedOutput: string;
   testCases: Array<{
     input: string;
     expectedOutput: string;
   }>;
+}
+
+export interface CodingQuestion extends BaseQuestion {
+  type: "coding";
+  // Currently selected/primary language and its content (kept for convenience).
+  language: CodeLanguage;
+  starterCode: string;
+  expectedOutput: string;
+  testCases: Array<{
+    input: string;
+    expectedOutput: string;
+  }>;
+  // All languages this question can be solved in, and their per-language content.
+  availableLanguages: CodeLanguage[];
+  variants: CodingVariant[];
 }
 
 export interface GeneralKnowledgeQuestion extends BaseQuestion {
