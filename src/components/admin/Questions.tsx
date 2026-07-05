@@ -22,15 +22,27 @@ import {
   type AdminQuestion,
   type CreateQuestionPayload,
   type UpdateQuestionPayload,
+  type CodeVariantData,
 } from "./adminApi";
 import { Pagination } from "./Pagination";
 
 type Category = "Coding" | "General" | "MultipleChoice";
 type Difficulty = "Easy" | "Moderate" | "Hard";
+type CodeLanguage = "python" | "typescript" | "java";
 
 const CATEGORIES: Category[] = ["Coding", "General", "MultipleChoice"];
 const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Hard"];
+const CODE_LANGUAGES: CodeLanguage[] = ["python", "typescript", "java"];
 const PAGE_SIZE = 15;
+
+interface CodeVariantForm {
+  language: CodeLanguage;
+  starter_code: string;
+  code_sample_input: string;
+  code_sample_output: string;
+  code_hidden_input: string;
+  code_hidden_output: string;
+}
 
 interface QuestionFormData {
   category: Category;
@@ -39,11 +51,7 @@ interface QuestionFormData {
   correct_answer: string;
   hint: string;
   options: string;
-  code_programming_language: string;
-  code_sample_input: string;
-  code_sample_output: string;
-  code_hidden_input: string;
-  code_hidden_output: string;
+  code_variants: CodeVariantForm[];
 }
 
 const EMPTY_FORM: QuestionFormData = {
@@ -53,12 +61,26 @@ const EMPTY_FORM: QuestionFormData = {
   correct_answer: "",
   hint: "",
   options: "",
-  code_programming_language: "",
-  code_sample_input: "",
-  code_sample_output: "",
-  code_hidden_input: "",
-  code_hidden_output: "",
+  code_variants: [],
 };
+
+function emptyVariant(language: CodeLanguage): CodeVariantForm {
+  return {
+    language,
+    starter_code: "",
+    code_sample_input: "",
+    code_sample_output: "",
+    code_hidden_input: "",
+    code_hidden_output: "",
+  };
+}
+
+function normalizeLanguage(lang: string | null | undefined): CodeLanguage {
+  const l = (lang ?? "").toLowerCase().trim();
+  return (CODE_LANGUAGES as string[]).includes(l)
+    ? (l as CodeLanguage)
+    : "python";
+}
 
 function formToPayload(f: QuestionFormData): CreateQuestionPayload {
   const p: CreateQuestionPayload = {
@@ -75,14 +97,51 @@ function formToPayload(f: QuestionFormData): CreateQuestionPayload {
       .filter(Boolean);
   }
   if (f.category === "Coding") {
-    if (f.code_programming_language)
-      p.code_programming_language = f.code_programming_language;
-    if (f.code_sample_input) p.code_sample_input = f.code_sample_input;
-    if (f.code_sample_output) p.code_sample_output = f.code_sample_output;
-    if (f.code_hidden_input) p.code_hidden_input = f.code_hidden_input;
-    if (f.code_hidden_output) p.code_hidden_output = f.code_hidden_output;
+    p.code_variants = f.code_variants.map((v) => {
+      const cv: CodeVariantData = { language: v.language };
+      if (v.starter_code) cv.starter_code = v.starter_code;
+      if (v.code_sample_input) cv.code_sample_input = v.code_sample_input;
+      if (v.code_sample_output) cv.code_sample_output = v.code_sample_output;
+      if (v.code_hidden_input) cv.code_hidden_input = v.code_hidden_input;
+      if (v.code_hidden_output) cv.code_hidden_output = v.code_hidden_output;
+      return cv;
+    });
   }
   return p;
+}
+
+function variantsFromQuestion(q: AdminQuestion): CodeVariantForm[] {
+  if (q.code_variants && q.code_variants.length > 0) {
+    return q.code_variants.map((v) => ({
+      language: normalizeLanguage(v.language),
+      starter_code: v.starter_code ?? "",
+      code_sample_input: v.code_sample_input ?? "",
+      code_sample_output: v.code_sample_output ?? "",
+      code_hidden_input: v.code_hidden_input ?? "",
+      code_hidden_output: v.code_hidden_output ?? "",
+    }));
+  }
+  // Legacy fallback: synthesize a single variant from the flat code_* columns
+  // (covers any question that predates the backfill).
+  if (
+    q.code_programming_language ||
+    q.code_sample_input ||
+    q.code_sample_output ||
+    q.code_hidden_input ||
+    q.code_hidden_output
+  ) {
+    return [
+      {
+        language: normalizeLanguage(q.code_programming_language),
+        starter_code: "",
+        code_sample_input: q.code_sample_input ?? "",
+        code_sample_output: q.code_sample_output ?? "",
+        code_hidden_input: q.code_hidden_input ?? "",
+        code_hidden_output: q.code_hidden_output ?? "",
+      },
+    ];
+  }
+  return [];
 }
 
 function questionToForm(q: AdminQuestion): QuestionFormData {
@@ -93,11 +152,7 @@ function questionToForm(q: AdminQuestion): QuestionFormData {
     correct_answer: q.correct_answer,
     hint: q.hint ?? "",
     options: q.options?.join("\n") ?? "",
-    code_programming_language: q.code_programming_language ?? "",
-    code_sample_input: q.code_sample_input ?? "",
-    code_sample_output: q.code_sample_output ?? "",
-    code_hidden_input: q.code_hidden_input ?? "",
-    code_hidden_output: q.code_hidden_output ?? "",
+    code_variants: variantsFromQuestion(q),
   };
 }
 
@@ -291,8 +346,36 @@ export function Questions() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
+  const addVariant = () => {
+    const used = new Set(form.code_variants.map((v) => v.language));
+    const next = CODE_LANGUAGES.find((l) => !used.has(l)) ?? "python";
+    updateField("code_variants", [...form.code_variants, emptyVariant(next)]);
+  };
+
+  const removeVariant = (index: number) => {
+    updateField(
+      "code_variants",
+      form.code_variants.filter((_, i) => i !== index),
+    );
+  };
+
+  const updateVariant = <K extends keyof CodeVariantForm>(
+    index: number,
+    key: K,
+    value: CodeVariantForm[K],
+  ) => {
+    updateField(
+      "code_variants",
+      form.code_variants.map((v, i) =>
+        i === index ? { ...v, [key]: value } : v,
+      ),
+    );
+  };
+
   const canSave =
-    form.description.trim() !== "" && form.correct_answer.trim() !== "";
+    form.description.trim() !== "" &&
+    form.correct_answer.trim() !== "" &&
+    (form.category !== "Coding" || form.code_variants.length > 0);
 
   return (
     <div>
@@ -528,96 +611,188 @@ export function Questions() {
             </div>
           )}
 
-          {/* Coding fields */}
+          {/* Coding fields — one variant per language */}
           {form.category === "Coding" && (
             <div className="space-y-3">
-              <div>
-                <label
-                  htmlFor="q-lang"
-                  className="block text-xs font-medium text-slate-400 mb-1"
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-400">
+                  Language Variants
+                </span>
+                <button
+                  type="button"
+                  onClick={addVariant}
+                  disabled={form.code_variants.length >= CODE_LANGUAGES.length}
+                  className="flex items-center gap-1 rounded-md bg-slate-700 px-2 py-1 text-xs font-medium text-slate-200 hover:bg-slate-600 disabled:opacity-40 transition-colors"
                 >
-                  Programming Language
-                </label>
-                <input
-                  id="q-lang"
-                  value={form.code_programming_language}
-                  onChange={(e) =>
-                    updateField("code_programming_language", e.target.value)
-                  }
-                  placeholder="e.g. Python, Java, TypeScript"
-                  className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                />
+                  <Plus className="h-3.5 w-3.5" /> Add language
+                </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="q-si"
-                    className="block text-xs font-medium text-slate-400 mb-1"
+
+              {form.code_variants.length === 0 && (
+                <p className="text-xs text-slate-500">
+                  Add at least one language variant. Each language keeps its own
+                  sample and hidden tests because the expected output differs
+                  per language.
+                </p>
+              )}
+
+              {form.code_variants.map((variant, index) => {
+                const usedElsewhere = form.code_variants
+                  .filter((_, i) => i !== index)
+                  .map((v) => v.language);
+                return (
+                  <div
+                    key={index}
+                    className="rounded-md border border-slate-700 bg-slate-800/40 p-3 space-y-3"
                   >
-                    Sample Input
-                  </label>
-                  <textarea
-                    id="q-si"
-                    value={form.code_sample_input}
-                    onChange={(e) =>
-                      updateField("code_sample_input", e.target.value)
-                    }
-                    rows={2}
-                    className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="q-so"
-                    className="block text-xs font-medium text-slate-400 mb-1"
-                  >
-                    Sample Output
-                  </label>
-                  <textarea
-                    id="q-so"
-                    value={form.code_sample_output}
-                    onChange={(e) =>
-                      updateField("code_sample_output", e.target.value)
-                    }
-                    rows={2}
-                    className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="q-hi"
-                    className="block text-xs font-medium text-slate-400 mb-1"
-                  >
-                    Hidden Input
-                  </label>
-                  <textarea
-                    id="q-hi"
-                    value={form.code_hidden_input}
-                    onChange={(e) =>
-                      updateField("code_hidden_input", e.target.value)
-                    }
-                    rows={2}
-                    className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="q-ho"
-                    className="block text-xs font-medium text-slate-400 mb-1"
-                  >
-                    Hidden Output
-                  </label>
-                  <textarea
-                    id="q-ho"
-                    value={form.code_hidden_output}
-                    onChange={(e) =>
-                      updateField("code_hidden_output", e.target.value)
-                    }
-                    rows={2}
-                    className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-              </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <label
+                          htmlFor={`q-lang-${index}`}
+                          className="text-xs font-medium text-slate-400"
+                        >
+                          Language
+                        </label>
+                        <select
+                          id={`q-lang-${index}`}
+                          value={variant.language}
+                          onChange={(e) =>
+                            updateVariant(
+                              index,
+                              "language",
+                              e.target.value as CodeLanguage,
+                            )
+                          }
+                          className="rounded border border-slate-600 bg-slate-700 px-2 py-1 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
+                        >
+                          {CODE_LANGUAGES.map((lang) => (
+                            <option
+                              key={lang}
+                              value={lang}
+                              disabled={usedElsewhere.includes(lang)}
+                            >
+                              {lang}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeVariant(index)}
+                        className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Remove
+                      </button>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`q-starter-${index}`}
+                        className="block text-xs font-medium text-slate-400 mb-1"
+                      >
+                        Starter Code
+                      </label>
+                      <textarea
+                        id={`q-starter-${index}`}
+                        value={variant.starter_code}
+                        onChange={(e) =>
+                          updateVariant(index, "starter_code", e.target.value)
+                        }
+                        rows={2}
+                        placeholder="Optional code pre-filled in the player's editor"
+                        className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor={`q-si-${index}`}
+                          className="block text-xs font-medium text-slate-400 mb-1"
+                        >
+                          Sample Input
+                        </label>
+                        <textarea
+                          id={`q-si-${index}`}
+                          value={variant.code_sample_input}
+                          onChange={(e) =>
+                            updateVariant(
+                              index,
+                              "code_sample_input",
+                              e.target.value,
+                            )
+                          }
+                          rows={2}
+                          className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`q-so-${index}`}
+                          className="block text-xs font-medium text-slate-400 mb-1"
+                        >
+                          Sample Output
+                        </label>
+                        <textarea
+                          id={`q-so-${index}`}
+                          value={variant.code_sample_output}
+                          onChange={(e) =>
+                            updateVariant(
+                              index,
+                              "code_sample_output",
+                              e.target.value,
+                            )
+                          }
+                          rows={2}
+                          className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`q-hi-${index}`}
+                          className="block text-xs font-medium text-slate-400 mb-1"
+                        >
+                          Hidden Input
+                        </label>
+                        <textarea
+                          id={`q-hi-${index}`}
+                          value={variant.code_hidden_input}
+                          onChange={(e) =>
+                            updateVariant(
+                              index,
+                              "code_hidden_input",
+                              e.target.value,
+                            )
+                          }
+                          rows={2}
+                          className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`q-ho-${index}`}
+                          className="block text-xs font-medium text-slate-400 mb-1"
+                        >
+                          Hidden Output
+                        </label>
+                        <textarea
+                          id={`q-ho-${index}`}
+                          value={variant.code_hidden_output}
+                          onChange={(e) =>
+                            updateVariant(
+                              index,
+                              "code_hidden_output",
+                              e.target.value,
+                            )
+                          }
+                          rows={2}
+                          className="w-full rounded border border-slate-600 bg-slate-700 px-2 py-1.5 text-sm font-mono text-slate-100 focus:border-amber-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
