@@ -7,10 +7,11 @@ import type { CodingQuestion, GeneralKnowledgeQuestion } from "./types";
 interface EditorPanelProps {
   question: CodingQuestion | GeneralKnowledgeQuestion;
   tileTitle: string;
-  onSubmit: (answer: string) => void;
+  onSubmit: (answer: string, language?: string) => void;
   onPass: () => void;
   initialAnswer?: string;
   submitting?: boolean;
+  preferredLanguage?: "java" | "typescript" | "python";
 }
 
 export function EditorPanel({
@@ -20,24 +21,60 @@ export function EditorPanel({
   onPass,
   initialAnswer,
   submitting = false,
+  preferredLanguage,
 }: EditorPanelProps) {
   const isCoding = question.type === "coding";
+  const codingQuestion = isCoding ? (question as CodingQuestion) : null;
+
+  // Languages this question offers; default to the player's preferred language
+  // when it's available, otherwise the first variant.
+  const availableLanguages = codingQuestion?.availableLanguages ?? [];
+  const initialLanguage: "java" | "typescript" | "python" =
+    codingQuestion &&
+    preferredLanguage &&
+    availableLanguages.includes(preferredLanguage)
+      ? preferredLanguage
+      : (availableLanguages[0] ?? codingQuestion?.language ?? "python");
+
+  const [selectedLanguage, setSelectedLanguage] = useState<
+    "java" | "typescript" | "python"
+  >(initialLanguage);
+
+  // The content (starter code + sample tests) for the selected language.
+  const currentVariant =
+    codingQuestion?.variants.find((v) => v.language === selectedLanguage) ??
+    (codingQuestion
+      ? {
+          language: codingQuestion.language,
+          starterCode: codingQuestion.starterCode,
+          expectedOutput: codingQuestion.expectedOutput,
+          testCases: codingQuestion.testCases,
+        }
+      : null);
+
   const [code, setCode] = useState(
-    initialAnswer ?? (isCoding ? (question as CodingQuestion).starterCode : ""),
+    initialAnswer ?? (currentVariant ? currentVariant.starterCode : ""),
   );
   const [showHint, setShowHint] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const handleLanguageChange = (lang: "java" | "typescript" | "python") => {
+    setSelectedLanguage(lang);
+    // Reset to the chosen language's starter code — code written in another
+    // language would not compile against this variant's tests.
+    const variant = codingQuestion?.variants.find((v) => v.language === lang);
+    setCode(variant?.starterCode ?? "");
+  };
+
   const handleCopyToClipboard = async () => {
     let textToCopy = question.question;
-    if (isCoding) {
-      const codingQ = question as CodingQuestion;
+    if (isCoding && currentVariant) {
       textToCopy +=
         "\n\nSample Input:\n" +
-        codingQ.testCases
+        currentVariant.testCases
           .map((tc) => `${tc.input} → ${tc.expectedOutput}`)
           .join("\n");
-      textToCopy += "\n\nExpected Output: " + codingQ.expectedOutput;
+      textToCopy += "\n\nExpected Output: " + currentVariant.expectedOutput;
     }
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -63,14 +100,14 @@ export function EditorPanel({
 
   const handleSubmit = () => {
     if (code.trim()) {
-      onSubmit(code);
+      onSubmit(code, isCoding ? selectedLanguage : undefined);
     }
   };
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
       {/* Left: Editor */}
-      <div className="flex-1 basis-1/2 flex flex-col min-h-0">
+      <div className="w-full lg:flex-1 lg:basis-1/2 flex flex-col min-h-0">
         <Card className="bg-amber-400 border-amber-500 flex-1 flex flex-col">
           <CardHeader className="pb-2">
             <CardTitle className="text-slate-900 text-lg md:text-xl">
@@ -78,11 +115,43 @@ export function EditorPanel({
             </CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col min-h-0">
+            {isCoding && (
+              <div className="mb-3 flex items-center gap-2">
+                <label
+                  htmlFor="editor-language"
+                  className="text-sm md:text-base font-medium text-slate-800"
+                >
+                  Language:
+                </label>
+                {availableLanguages.length > 1 ? (
+                  <select
+                    id="editor-language"
+                    value={selectedLanguage}
+                    onChange={(e) =>
+                      handleLanguageChange(
+                        e.target.value as "java" | "typescript" | "python",
+                      )
+                    }
+                    className="rounded-lg border-2 border-amber-500 bg-amber-200 px-2 py-1 text-sm md:text-base text-slate-900 focus:outline-none focus:border-slate-900"
+                  >
+                    {availableLanguages.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {lang}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="font-medium text-slate-800">
+                    {selectedLanguage}
+                  </span>
+                )}
+              </div>
+            )}
             {isCoding ? (
               <CodeEditor
                 value={code}
                 onChange={setCode}
-                language={(question as CodingQuestion).language}
+                language={selectedLanguage}
                 placeholder="Write your code here..."
               />
             ) : (
@@ -97,20 +166,12 @@ export function EditorPanel({
                 spellCheck={true}
               />
             )}
-            {isCoding && (
-              <div className="mt-3 text-sm md:text-base text-slate-700">
-                Language:{" "}
-                <span className="font-medium">
-                  {(question as CodingQuestion).language}
-                </span>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
 
       {/* Right: Question Panel */}
-      <div className="flex-1 basis-1/2 flex flex-col gap-4">
+      <div className="w-full lg:flex-1 lg:basis-1/2 flex flex-col gap-4">
         {/* Question Card */}
         <Card className="bg-amber-400 border-amber-500">
           <CardHeader className="pb-2">
@@ -122,14 +183,14 @@ export function EditorPanel({
             <p className="text-slate-800 text-base md:text-lg leading-relaxed">
               {question.question}
             </p>
-            {isCoding && (
+            {isCoding && currentVariant && (
               <>
                 <div className="mt-4">
                   <p className="text-slate-700 text-sm md:text-base font-medium mb-2">
                     Sample Input:
                   </p>
                   <div className="space-y-2">
-                    {(question as CodingQuestion).testCases.map((tc, idx) => (
+                    {currentVariant.testCases.map((tc, idx) => (
                       <div
                         key={idx}
                         className="text-sm md:text-base bg-amber-200 p-3 rounded-lg font-mono"
@@ -148,7 +209,7 @@ export function EditorPanel({
                     Expected Output:
                   </p>
                   <p className="text-green-400 text-base md:text-lg font-mono">
-                    {(question as CodingQuestion).expectedOutput}
+                    {currentVariant.expectedOutput}
                   </p>
                 </div>
               </>
