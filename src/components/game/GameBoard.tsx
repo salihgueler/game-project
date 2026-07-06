@@ -45,6 +45,24 @@ const GAP = 4; // Gap between hexagons
 const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75 + GAP; // 64px - interlocking horizontal spacing
 const HEX_VERT_SPACING = HEX_HEIGHT + GAP; // 74px - vertical spacing between rows
 
+// Natural (unscaled) pixel size of the rendered board for a given set of tiles.
+// Exported so callers (e.g. GamePage) can compute an accurate fit-to-container
+// scale instead of relying on hardcoded estimates.
+export function getBoardDimensions(tiles: TileState[]): {
+  width: number;
+  height: number;
+} {
+  if (tiles.length === 0) {
+    return { width: HEX_WIDTH, height: HEX_HEIGHT };
+  }
+  const maxCol = Math.max(...tiles.map((t) => t.col));
+  const maxRow = Math.max(...tiles.map((t) => t.row));
+  return {
+    width: maxCol * HEX_HORIZ_SPACING + HEX_WIDTH,
+    height: maxRow * HEX_VERT_SPACING + HEX_HEIGHT + HEX_VERT_SPACING / 2,
+  };
+}
+
 export function GameBoard({
   onTileClick,
   tiles,
@@ -60,11 +78,7 @@ export function GameBoard({
   };
 
   // Calculate board dimensions for SVG
-  const maxCol = Math.max(...tiles.map((t) => t.col));
-  const maxRow = Math.max(...tiles.map((t) => t.row));
-  const boardWidth = maxCol * HEX_HORIZ_SPACING + HEX_WIDTH;
-  const boardHeight =
-    maxRow * HEX_VERT_SPACING + HEX_HEIGHT + HEX_VERT_SPACING / 2;
+  const { width: boardWidth, height: boardHeight } = getBoardDimensions(tiles);
 
   return (
     <div
