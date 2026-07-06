@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   GameBoard,
   generateBoard,
+  getBoardDimensions,
   useGameLogic,
   type TileState,
   type BoardConfig,
@@ -349,28 +350,69 @@ export function GamePage({
     setStreak(0);
   };
 
-  // Responsive scaling
-  const boardContainerRef = useRef<HTMLDivElement>(null);
+  // Responsive scaling: fit the board to its container using the board's real
+  // natural size. A ResizeObserver wired through a callback ref recomputes the
+  // scale whenever the container mounts or resizes — this covers orientation
+  // changes, the board mounting after the "Starting game…" screen, and
+  // returning from the editor view. The previous mount-only effect left the
+  // scale stuck at 1 on the board, causing it to overflow small screens.
   const [scale, setScale] = useState(1);
 
-  useEffect(() => {
-    const updateScale = () => {
-      if (!boardContainerRef.current) return;
-      const container = boardContainerRef.current;
-      const containerWidth = container.clientWidth - 120;
-      const containerHeight = container.clientHeight - 100;
-      const baseBoardWidth = 500;
-      const baseBoardHeight = 400;
-      const scaleX = containerWidth / baseBoardWidth;
-      const scaleY = containerHeight / baseBoardHeight;
-      const newScale = Math.min(scaleX, scaleY, 1.5);
-      setScale(Math.max(0.5, newScale));
-    };
+  // Board's natural (unscaled) pixel size. maxCol/maxRow are stable during a
+  // game, so this only changes if the board layout itself changes.
+  const boardDims = useMemo(() => getBoardDimensions(tiles), [tiles]);
+  const boardDimsRef = useRef(boardDims);
+  boardDimsRef.current = boardDims;
 
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+  const boardNodeRef = useRef<HTMLDivElement | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+
+  const computeScale = useCallback(() => {
+    const node = boardNodeRef.current;
+    if (!node) return;
+
+    // Reserve room for the START/FINISH labels (sides) and the legend plus
+    // padding (top/bottom) so the board never overlaps them.
+    const HORIZONTAL_INSET = 112;
+    const VERTICAL_INSET = 96;
+    const MIN_SCALE = 0.2;
+    const MAX_SCALE = 1.4;
+
+    const availWidth = node.clientWidth - HORIZONTAL_INSET;
+    const availHeight = node.clientHeight - VERTICAL_INSET;
+    const { width, height } = boardDimsRef.current;
+    if (availWidth <= 0 || availHeight <= 0 || width <= 0 || height <= 0) {
+      return;
+    }
+
+    const fitScale = Math.min(
+      availWidth / width,
+      availHeight / height,
+      MAX_SCALE,
+    );
+    setScale(Math.max(MIN_SCALE, fitScale));
   }, []);
+
+  const boardContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      resizeObserverRef.current?.disconnect();
+      resizeObserverRef.current = null;
+      boardNodeRef.current = node;
+      if (!node) return;
+
+      computeScale();
+      const observer = new ResizeObserver(computeScale);
+      observer.observe(node);
+      resizeObserverRef.current = observer;
+    },
+    [computeScale],
+  );
+
+  // Recompute if the board's natural size changes (the ResizeObserver only
+  // fires on container size changes, not board-dimension changes).
+  useEffect(() => {
+    computeScale();
+  }, [boardDims, computeScale]);
 
   const completedCount = tiles.filter((t) => t.status === "completed").length;
   const totalTiles = tiles.length;
