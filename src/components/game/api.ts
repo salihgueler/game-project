@@ -490,7 +490,9 @@ export interface EventLeaderboardResponse {
 export async function fetchEventLeaderboard(
   eventId: number,
 ): Promise<EventLeaderboardResponse> {
-  const res = await fetch(`${API_BASE}/api/game/leaderboard/${eventId}`);
+  const res = await fetch(`${API_BASE}/api/game/leaderboard/${eventId}`, {
+    cache: "no-store",
+  });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
     throw new Error(

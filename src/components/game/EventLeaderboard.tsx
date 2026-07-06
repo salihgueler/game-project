@@ -12,6 +12,9 @@ interface EventLeaderboardProps {
   onEventLoaded?: (event: EventLeaderboardResponse["event"]) => void;
 }
 
+// How often to re-fetch the leaderboard so it updates live, in milliseconds.
+const POLL_INTERVAL_MS = 10000;
+
 function getRankDisplay(index: number) {
   if (index === 0) return <span className="text-2xl">🥇</span>;
   if (index === 1) return <span className="text-2xl">🥈</span>;
@@ -40,24 +43,37 @@ export function EventLeaderboard({
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError("");
-    fetchEventLeaderboard(eventId)
-      .then((data) => {
-        if (!cancelled) {
+
+    // isInitial drives the full-screen spinner and error state. Background
+    // polls refresh entries silently and keep the last good data on failure,
+    // so a transient network blip doesn't wipe the visible leaderboard.
+    const load = (isInitial: boolean) => {
+      if (isInitial) {
+        setLoading(true);
+        setError("");
+      }
+      fetchEventLeaderboard(eventId)
+        .then((data) => {
+          if (cancelled) return;
           setEntries(data.leaderboard);
           onEventLoaded?.(data.event);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled)
-          setError(err instanceof Error ? err.message : "Failed to load");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+          setError("");
+        })
+        .catch((err) => {
+          if (!cancelled && isInitial)
+            setError(err instanceof Error ? err.message : "Failed to load");
+        })
+        .finally(() => {
+          if (!cancelled && isInitial) setLoading(false);
+        });
+    };
+
+    load(true);
+    const intervalId = setInterval(() => load(false), POLL_INTERVAL_MS);
+
     return () => {
       cancelled = true;
+      clearInterval(intervalId);
     };
   }, [eventId]);
 
