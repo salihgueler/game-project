@@ -183,6 +183,27 @@ export function EditorPanel({
             <p className="text-slate-800 text-base md:text-lg leading-relaxed">
               {question.question}
             </p>
+            {isCoding && (
+              <div className="mt-3 rounded-lg border border-amber-500 bg-amber-300/60 p-3 text-sm md:text-base text-slate-800">
+                <span className="font-semibold">
+                  Answer format ({selectedLanguage}):{" "}
+                </span>
+                {selectedLanguage === "java" ? (
+                  <>
+                    implement{" "}
+                    <code className="font-mono">
+                      public static String solve(String input)
+                    </code>{" "}
+                    and return the answer as a String.
+                  </>
+                ) : (
+                  <>
+                    assign your answer to a variable named{" "}
+                    <code className="font-mono">result</code>.
+                  </>
+                )}
+              </div>
+            )}
             {isCoding && currentVariant && (
               <>
                 <div className="mt-4">
